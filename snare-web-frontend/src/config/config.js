@@ -31,7 +31,7 @@ class Config {
   // Log current configuration (for debugging)
   static logConfig() {
     if (this.isDevelopment) {
-      console.log('🔧 SNARE Configuration:', {
+      console.log('SNARE Configuration:', {
         apiBaseUrl: this.apiBaseUrl,
         appName: this.appName,
         appVersion: this.appVersion,

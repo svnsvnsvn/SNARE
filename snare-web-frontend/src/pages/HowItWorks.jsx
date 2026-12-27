@@ -1,110 +1,83 @@
-const HowItWorks = () => {
-  const features = [
-    {
-      title: 'Price Pattern Analysis',
-      description: 'Examines pricing relative to market expectations',
-      details: 'The model analyzes listing prices in relation to location, size, and amenities to identify potential outliers that may indicate below-market pricing patterns often associated with fraudulent listings.'
-    },
-    {
-      title: 'Feature Extraction',
-      description: 'Processes listing characteristics for analysis',
-      details: 'Multiple property features are extracted and normalized, including spatial data, temporal patterns, and listing metadata to create a feature vector for anomaly detection algorithms.'
-    },
-    {
-      title: 'Text Analysis (Experimental)',
-      description: 'Explores linguistic patterns in descriptions',
-      details: 'Experimental natural language processing techniques examine listing descriptions for patterns that may correlate with fraudulent content, though this feature requires significant additional validation.'
-    },
-    {
-      title: 'Geographic Clustering',
-      description: 'Analyzes spatial distribution patterns',
-      details: 'Location-based features are examined using density clustering to identify listings that appear geographically isolated or inconsistent with known neighborhood patterns.'
-    },
-    {
-      title: 'Temporal Pattern Recognition',
-      description: 'Studies listing timing and duration patterns',
-      details: 'Research into posting times, listing durations, and update frequencies to identify potentially suspicious temporal behaviors in listing management.'
-    },
-    {
-      title: 'Multi-Model Ensemble',
-      description: 'Combines multiple detection approaches',
-      details: 'Different machine learning models (Isolation Forest, DBSCAN, LOF) are combined to provide a more robust anomaly detection framework, though individual model performance varies significantly.'
-    }
-  ]
+import { useEffect, useMemo, useState } from 'react'
 
-  return (
-    <div className="container w-[90%] max-w-6xl mx-auto px-5">
-      <div className="text-center my-12">
-        <h1 className="text-4xl mb-4 gradient-text">
-          Research Methodology
-        </h1>
-        <p className="text-lg opacity-80 max-w-2xl mx-auto">
-          Exploring machine learning approaches for rental listing anomaly detection
-        </p>
-      </div>
-      
-      <div className="bg-black bg-opacity-60 p-8 rounded-2xl mb-10 border border-primary border-opacity-30 shadow-card">
-        <h2 className="text-2xl mb-5 text-primary-light">
-          Experimental Anomaly Detection Approach
-        </h2>
-        <p className="leading-relaxed mb-5 opacity-90">
-          This research platform experiments with three machine learning algorithms to identify potentially fraudulent apartment listings: Isolation Forest, DBSCAN (Density-Based Spatial Clustering of Applications with Noise), and LOF (Local Outlier Factor).
-        </p>
-        
-        <p className="leading-relaxed mb-5 opacity-90">
-          Isolation Forest works by isolating observations through random feature selection and split values. The algorithm builds trees where anomalous patterns require fewer splits to isolate, making them detectable through shorter path lengths. This approach is particularly effective for identifying outliers in rental pricing and property characteristics.
-        </p>
-        
-        <p className="leading-relaxed mb-5 opacity-90">
-          DBSCAN identifies density-based clusters in the feature space, marking isolated points as outliers. This helps detect listings that deviate significantly from normal patterns in the multi-dimensional space of legitimate rental properties.
-        </p>
-        
-        <p className="leading-relaxed mb-5 opacity-90">
-          LOF (Local Outlier Factor) measures the local density deviation of a data point with respect to its neighbors. It identifies anomalies as points that have a substantially lower density than their neighbors, making it effective for detecting local outliers that might be missed by global methods.
-        </p>
-        
-        <p className="leading-relaxed mb-5 opacity-90">
-          <strong>Note:</strong> This is an experimental platform for research purposes. The models are trained on limited data and should not be used as the sole basis for rental decisions. Results are exploratory and require further validation.
-        </p>
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
-        {features.map((feature, index) => (
-          <div 
-            key={index}
-            className="bg-card-bg rounded-xl p-6 border border-primary border-opacity-30 transition-all duration-300 cursor-pointer relative overflow-hidden group hover:shadow-card-hover"
-          >
-            {/* Glow effect */}
-            <div className="absolute inset-0 bg-gradient-radial from-primary/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            
-            {/* Border glow effect */}
-            <div className="absolute inset-0 rounded-xl p-0.5 bg-gradient-button opacity-60 group-hover:opacity-100 transition-opacity duration-300" style={{
-              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              WebkitMaskComposite: 'xor',
-              maskComposite: 'exclude'
-            }}></div>
-            
-            {/* Content */}
-            <div className="relative z-10">
-              <h3 className="text-xl mb-4 text-primary-light transition-opacity duration-300 group-hover:opacity-0">
-                {feature.title}
-              </h3>
-              <p className="transition-opacity duration-300 group-hover:opacity-0">
-                {feature.description}
-              </p>
-            </div>
-            
-            {/* Hover content */}
-            <div className="absolute inset-0 bg-black bg-opacity-95 flex items-center justify-center p-5 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 rounded-xl text-center z-20">
-              <p className="text-sm leading-relaxed">
-                {feature.details}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+// how many of the 2,102 ads each mix of models flagged, worked out from the counts in notebooks/snare.ipynb
+const mix = [
+  { n: 52, by: 'fdl' }, { n: 134, by: 'fd' }, { n: 5, by: 'fl' }, { n: 100, by: 'dl' },
+  { n: 105, by: 'f' }, { n: 175, by: 'd' }, { n: 54, by: 'l' }, { n: 1477, by: '' },
+]
+const models = [
+  { id: 'fdl', name: 'All three', n: 52, how: 'The ads every model agreed were unusual.' },
+  { id: 'f', name: 'Isolation Forest', n: 296, how: 'Splits the ads at random. The ones that end up alone quickly are unusual.' },
+  { id: 'd', name: 'DBSCAN', n: 461, how: 'Groups ads that sit close together. The ones left without a group are unusual.' },
+  { id: 'l', name: 'Local Outlier Factor', n: 211, how: 'Compares each ad with its 20 nearest neighbors. The ones far from them are unusual.' },
+]
+
+// the same shuffle every time, so the page of ads doesn't jump around
+function page() {
+  const all = mix.flatMap(({ n, by }) => Array(n).fill(by))
+  let s = 7
+  for (let i = all.length - 1; i > 0; i--) {
+    s = (s * 48271) % 2147483647
+    const j = s % (i + 1);
+    [all[i], all[j]] = [all[j], all[i]]
+  }
+  return all
 }
 
-export default HowItWorks
+const W = 15, H = 21
+
+// fewer across on a phone so each ad stays big enough to see
+function useCols() {
+  const small = '(max-width: 640px)'
+  const [is, setIs] = useState(() => window.matchMedia(small).matches)
+  useEffect(() => {
+    const m = window.matchMedia(small)
+    const f = () => setIs(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return is ? 44 : 86
+}
+
+export default function HowItWorks() {
+  const [on, setOn] = useState('fdl')
+  const ads = useMemo(page, [])
+  const COLS = useCols()
+  const m = models.find((x) => x.id === on)
+  const hit = (by) => [...on].every((c) => by.includes(c))
+  const at = (i) => [(i % COLS) * W, Math.floor(i / COLS) * H]
+  const path = (want) => ads.reduce((d, by, i) => {
+    if (hit(by) !== want) return d
+    const [x, y] = at(i)
+    return d + `M${x} ${y}h11v16h-11z`
+  }, '')
+  return (
+    <main className="how">
+      <h1>How unusual are 2,102 Florida rental ads?</h1>
+      <div className="picks">
+        <div role="group" aria-label="Which model">
+          {models.map((x) => <button key={x.id} type="button" aria-pressed={on === x.id} onClick={() => setOn(x.id)}>{x.name}</button>)}
+        </div>
+      </div>
+      <p className="found"><b>{m.n}</b><span>{m.how}</span></p>
+      <svg className="page" viewBox={`0 0 ${COLS * W - 4} ${Math.ceil(ads.length / COLS) * H - 5}`} role="img" aria-label={`${m.n} of 2,102 ads flagged by ${m.name}`}>
+        <path className="quiet" d={path(false)} />
+        <path className="hit" d={path(true)} />
+      </svg>
+
+      <div className="read">
+        <section>
+          <h2>What the models learned</h2>
+          <p>We saved the ads from Craigslist between April and July 2025 and described each one in numbers, like rent, size, how far it sits from the city center and how much the ad shouts.</p>
+          <p>Distance stood out most. The 52 ads averaged 30 km from the center of their city. Ads no model flagged averaged 5.</p>
+          <p>Low rent didn’t. The 52 asked $2,057 on average and the ads no model flagged asked $1,748. Unusual isn’t the same as fake and nobody has labeled which of these ads were scams, so we can’t say how often the models are right.</p>
+        </section>
+        <section>
+          <h2>What the ad checker does</h2>
+          <p>The page where you paste an ad uses written rules. It looks for rent far below those 2,102 ads and for the warning signs the <a href="https://consumer.ftc.gov/articles/rental-listing-scams">FTC describes</a>: money you can’t get back, a home you can’t see and an owner you can’t meet.</p>
+          <p>The three models aren’t connected to it yet. What you paste is read in your browser and isn’t saved. A link goes to the SNARE server, which opens the ad for you.</p>
+        </section>
+      </div>
+    </main>
+  )
+}

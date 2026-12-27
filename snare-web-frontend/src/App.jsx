@@ -1,31 +1,30 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
-import Header from './components/Header'
-import Footer from './components/Footer'
-import Home from './pages/Home'
+import { BrowserRouter, HashRouter, Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import Check from './pages/Check'
 import HowItWorks from './pages/HowItWorks'
-import Why from './pages/Why'
-import AboutUs from './pages/AboutUs'
 
-function App() {
+// hash links let a copy of the site run from a folder, without a server sending every page to index.html
+const Router = import.meta.env.VITE_HASH_LINKS ? HashRouter : BrowserRouter
+
+export default function App() {
   return (
     <Router>
-      <div className="min-h-screen bg-gradient-to-br from-darker to-purple-end text-light relative">
-        <Header />
-        
-        <main>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/home" element={<Home />} />
-            <Route path="/how-it-works" element={<HowItWorks />} />
-            <Route path="/why" element={<Why />} />
-            <Route path="/about-us" element={<AboutUs />} />
-          </Routes>
-        </main>
-        
-        <Footer />
-      </div>
+      <header className="top">
+        <Link className="name" to="/">SNARE</Link>
+        <nav>
+          <NavLink to="/" end>Check an ad</NavLink>
+          <NavLink to="/how-it-works">How it works</NavLink>
+        </nav>
+      </header>
+      <Routes>
+        <Route path="/" element={<Check />} />
+        <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/why" element={<Navigate to="/how-it-works" replace />} />
+        <Route path="/about-us" element={<Navigate to="/how-it-works" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <footer>
+        Made by <a href="https://github.com/svnsvnsvn">Ann Ubaka</a> and <a href="https://github.com/Elias-Missa">Elias Missa</a>. The code is <a href="https://github.com/svnsvnsvn/SNARE">on GitHub</a>.
+      </footer>
     </Router>
   )
 }
-
-export default App
