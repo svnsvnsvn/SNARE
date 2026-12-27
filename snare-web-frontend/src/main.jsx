@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import '@fontsource-variable/geist/wght.css'
-import '@fontsource/geist-serif/latin-400.css'
+import '@fontsource-variable/hanken-grotesk/wght.css'
+import '@fontsource/gowun-batang/latin-400.css'
 import './styles.css'
 import App from './App.jsx'
 

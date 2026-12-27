@@ -12,8 +12,8 @@
   "license": "ISC",
   "description": "Checks a rental ad for signs of a scam",
   "dependencies": {
-    "@fontsource-variable/geist": "^6.0.1",
-    "@fontsource/geist-serif": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@fontsource/gowun-batang": "^6.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },
