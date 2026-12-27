@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import Spider from './Spider'
-
-const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // a loop of thread, a bit more than once around, that never closes quite where it started
 function loop({ x, y, w, h }, seed, big) {
@@ -51,14 +49,9 @@ function Words({ text, part, off, active, onPick, point }) {
   return out
 }
 
-export default function Ad({ ad, off, active, onPick, point }) {
+// settled means it's already been looked at, so nothing moves
+export default function Ad({ ad, off, active, settled, onPick, point }) {
   const box = useRef(null)
-  const spider = useRef(null)
-  const line = useRef(null)
-  const paths = useRef({})
-  const first = useRef(true)
-  const frame = useRef(0)
-  const at = useRef(null)
   const [shape, setShape] = useState({ loops: [], home: null, w: 0, h: 0 })
 
   const measure = useCallback(() => {
@@ -74,9 +67,8 @@ export default function Ad({ ad, off, active, onPick, point }) {
     })
     const p = rel(el.querySelector('.price').getBoundingClientRect())
     const w = el.clientWidth
-    const k = 1
     const right = p.x + p.w
-    setShape({ loops, w, h: el.clientHeight, home: { x: w - Math.max(46, Math.min(w * 0.17, w - right - 52)), y: p.y + p.h * 0.62, k } })
+    setShape({ loops, w, h: el.clientHeight, home: { x: w - Math.max(46, Math.min(w * 0.17, w - right - 52)), y: p.y + p.h * 0.62 } })
   }, [off])
 
   useLayoutEffect(() => {
@@ -93,82 +85,6 @@ export default function Ad({ ad, off, active, onPick, point }) {
     }
   }, [measure])
 
-  // the spider's spot for each loop: big and hanging by the price, small and perched on the words
-  const spot = useCallback((id) => {
-    const l = shape.loops.find((o) => o.id === id)
-    if (!l || l.big) return shape.home
-    const k = 0.5
-    return { x: Math.min(shape.w - 16, l.r.x + l.r.w + 8), y: l.r.y - 5, k }
-  }, [shape])
-
-  const put = useCallback((s, step = 0) => {
-    if (!s) return
-    at.current = s
-    spider.current.setAttribute('transform', `translate(${s.x} ${s.y}) scale(${s.k}) rotate(${Math.sin(step) * 5})`)
-    line.current.setAttribute('d', `M${s.x} 0V${s.y - 14 * s.k}`)
-    line.current.style.opacity = s.k > 0.8 ? 1 : 0
-  }, [])
-
-  // tie everything once, then sit back down
-  useEffect(() => {
-    if (!shape.home) return
-    cancelAnimationFrame(frame.current)
-    if (!first.current || still() || !shape.loops.length) {
-      if (first.current && !shape.loops.length) first.current = false
-      if (first.current && still()) first.current = false
-      put(spot(active))
-      return
-    }
-    const jobs = shape.loops.map((l) => ({ el: paths.current[l.id], big: l.big, len: paths.current[l.id].getTotalLength() }))
-    jobs.forEach(({ el, len }) => { el.style.strokeDasharray = `${len} ${len}`; el.style.strokeDashoffset = len })
-    let i = 0, from = performance.now()
-    const run = (now) => {
-      const j = jobs[i]
-      const t = Math.min(1, Math.max(0, now - from) / (j.big ? 520 : 230))
-      const e = 1 - (1 - t) ** 2
-      j.el.style.strokeDashoffset = j.len * (1 - e)
-      const p = j.el.getPointAtLength(j.len * e)
-      put({ x: p.x, y: p.y, k: j.big ? 0.9 : 0.5 }, now / 28)
-      line.current.style.opacity = 0
-      if (t === 1) { i++; from = now }
-      if (i < jobs.length) { frame.current = requestAnimationFrame(run); return }
-      jobs.forEach(({ el }) => { el.style.strokeDasharray = ''; el.style.strokeDashoffset = '' })
-      first.current = false
-      go(spot(active))
-    }
-    const go = (to) => {
-      const a = at.current, start = performance.now()
-      const walk = (now) => {
-        const t = Math.min(1, (now - start) / 320), e = 1 - (1 - t) ** 3
-        put({ x: a.x + (to.x - a.x) * e, y: a.y + (to.y - a.y) * e, k: a.k + (to.k - a.k) * e }, t < 1 ? now / 28 : 0)
-        if (t < 1) frame.current = requestAnimationFrame(walk)
-      }
-      frame.current = requestAnimationFrame(walk)
-    }
-    frame.current = requestAnimationFrame(run)
-    return () => {
-      cancelAnimationFrame(frame.current)
-      jobs.forEach(({ el }) => { el.style.strokeDasharray = ''; el.style.strokeDashoffset = '' })
-    }
-    // moving between notes is handled below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shape, put])
-
-  useEffect(() => {
-    if (first.current || !shape.home || !at.current) return
-    const to = spot(active), a = at.current
-    if (still()) { put(to); return }
-    cancelAnimationFrame(frame.current)
-    const start = performance.now()
-    const walk = (now) => {
-      const t = Math.min(1, (now - start) / 340), e = 1 - (1 - t) ** 3
-      put({ x: a.x + (to.x - a.x) * e, y: a.y + (to.y - a.y) * e, k: a.k + (to.k - a.k) * e }, t < 1 ? now / 28 : 0)
-      if (t < 1) frame.current = requestAnimationFrame(walk)
-    }
-    frame.current = requestAnimationFrame(walk)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active])
-
   const priceTie = off.find((o) => o.part === 'price')
   const price = ad.price ? '$' + ad.price.toLocaleString('en-US') : 'No price'
   return (
@@ -180,13 +96,19 @@ export default function Ad({ ad, off, active, onPick, point }) {
       </p>
       {ad.title && <h3><Words text={ad.title} part="title" {...{ off, active, onPick, point }} /></h3>}
       <div className="words"><Words text={ad.body} part="body" {...{ off, active, onPick, point }} /></div>
-      <svg className="thread" aria-hidden="true" width={shape.w} height={shape.h}>
-        <path ref={line} className="hang" />
-        {shape.loops.map((l) => (
-          <path key={l.id} ref={(el) => { paths.current[l.id] = el }} d={l.d} className={(l.big ? 'big ' : '') + (active && active !== l.id ? 'rest' : '')} />
-        ))}
-        <Spider ref={spider} asleep={!off.length} />
-      </svg>
+      {shape.home && (
+        <svg className={settled ? 'thread' : 'thread fresh'} aria-hidden="true" width={shape.w} height={shape.h}>
+          {shape.loops.map((l, i) => (
+            <path key={l.id} d={l.d} pathLength="1" style={{ '--i': i }} className={(l.big ? 'loop big' : 'loop') + (active && active !== l.id ? ' rest' : '')} />
+          ))}
+          <svg width={shape.w} height={shape.h}>
+            <g className="lower">
+              <path className="hang" d={`M${shape.home.x} 0V${shape.home.y - 14}`} />
+              <g transform={`translate(${shape.home.x} ${shape.home.y})`}><Spider asleep={!off.length} /></g>
+            </g>
+          </svg>
+        </svg>
+      )}
     </article>
   )
 }

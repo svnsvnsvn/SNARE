@@ -30,7 +30,7 @@ export default function App() {
       </header>
       <main id="top">
         <h1>Is this rental ad a scam?</h1>
-        <p>SNARE began as a hackathon project. <a href="https://github.com/Elias-Missa">Elias Missa</a> and I saved 2,102 Florida rental ads from Craigslist and went looking for the ones that didn’t fit in. Now it can read an ad for you. A spider goes through it and ties a thread around anything that sounds like a scam.</p>
+        <p>SNARE began as a hackathon project. <a href="https://github.com/Elias-Missa">Elias Missa</a> and I saved 2,102 Florida rental ads from Craigslist and went looking for the ones that didn’t fit in. Now it can read an ad for you. It ties a thread around anything that sounds like a scam.</p>
         <Checker />
 
         <h2>The 2,102 ads</h2>

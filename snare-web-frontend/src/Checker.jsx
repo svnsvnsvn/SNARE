@@ -15,6 +15,7 @@ export default function Checker() {
   const [oops, setOops] = useState('')
   const [active, setActive] = useState(null)
   const [peek, setPeek] = useState(null)
+  const [settled, setSettled] = useState(false)
   const area = useRef(null)
   const panel = useRef(null)
   const writing = which === 'write'
@@ -23,7 +24,7 @@ export default function Checker() {
   const off = useMemo(() => checkAd(ad), [ad])
   const call = verdict(off)
 
-  const show = (words, id) => { setText(words); setWhich(id); setActive(null); setPeek(null); setOops('') }
+  const show = (words, id) => { setText(words); setSettled(id !== 'mine'); setWhich(id); setActive(null); setPeek(null); setOops('') }
   const write = () => { setWhich('write'); setOops(''); setTimeout(() => area.current?.focus()) }
 
   const check = async (e) => {
@@ -61,7 +62,7 @@ export default function Checker() {
     if (r && (r.top < 70 || r.bottom > window.innerHeight - 20)) to.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' })
   }
 
-  // pointing at a reason sends the spider to those words
+  // pointing at a reason quiets every loop but its own
   const point = (id) => ({ onPointerEnter: (e) => e.pointerType === 'mouse' && setPeek(id), onPointerLeave: () => setPeek(null) })
   const lit = peek || active
 
@@ -79,7 +80,7 @@ export default function Checker() {
             <textarea ref={area} aria-label="The ad’s words or its link" aria-describedby="oops" placeholder="The ad’s words or its link" value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
             <div><p id="oops" role="alert">{oops}</p><button type="submit" disabled={busy}>{busy ? 'Opening' : 'Check it'}</button></div>
           </form>
-        ) : <Ad key={text} {...{ ad, off, point }} active={lit} onPick={(id) => pick(id, 'ad')} />}
+        ) : <Ad key={text} {...{ ad, off, point, settled }} active={lit} onPick={(id) => pick(id, 'ad')} />}
       </div>
       {!writing && (
         <section aria-live="polite">
