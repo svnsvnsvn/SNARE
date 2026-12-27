@@ -1,122 +1,98 @@
-/* black and gray. color belongs to the thread and the spider, nothing else */
+/* black and gray. periwinkle is for the spider, its thread and things you can press */
 :root {
   color-scheme: dark;
-  --ground: #0F0F11; --paper: #1A1A1D; --lift: #252529; --press: #313137;
-  --ink: #EDEDF0; --soft: #A5A5AE; --faint: #2C2C32;
-  --thread: #CDB0F5; --a: var(--thread); --b: var(--thread); --c: var(--thread); --d: var(--thread);
+  --ground: #111113; --panel: #19191B; --press: #26262A;
+  --ink: #EDEDEF; --soft: #A0A0AA; --faint: #333338; --line: #55555E;
+  --peri: #A9B3FF;
 }
-[data-look=periwinkle] { --thread: #A3AEFF }
-[data-look=iridescent] { --thread: #BBA0FF; --a: #E7A8EE; --b: #B493FF; --c: #8FA9FF; --d: #A5E3EC }
-[data-light] {
+:root[data-light] {
   color-scheme: light;
-  --ground: #E7E7EB; --paper: #FCFCFD; --lift: #DADAE0; --press: #CECED6;
-  --ink: #141416; --soft: #5A5A63; --faint: #CDCDD5;
-  --thread: #8B5AC9;
+  --ground: #FCFCFD; --panel: #F3F3F6; --press: #E6E6EC;
+  --ink: #1C1C20; --soft: #62626C; --faint: #D3D3DA; --line: #ABABB5;
+  --peri: #4C5AD1;
 }
-[data-light][data-look=periwinkle] { --thread: #5463D8 }
-[data-light][data-look=iridescent] { --thread: #7A4FD2; --a: #C25BC4; --b: #8451DB; --c: #5069E0; --d: #2F93B5 }
 * { box-sizing: border-box; margin: 0 }
 html { background: var(--ground); -webkit-text-size-adjust: 100% }
-body { font: 400 16px/1.55 'Geist Variable', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); background: var(--ground) }
-#root { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column }
+body { font: 400 17px/1.68 'Geist Variable', 'Helvetica Neue', Arial, sans-serif; color: var(--ink) }
+header, main { max-width: 696px; margin: 0 auto }
+#root { padding: 0 20px }
 button, textarea { font: inherit; color: inherit }
-button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit }
-a { color: inherit; text-decoration-color: var(--thread); text-decoration-thickness: 2px; text-underline-offset: 3px }
-a:hover { color: var(--thread) }
-:focus-visible { outline: 3px solid var(--thread); outline-offset: 3px }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation }
+:focus-visible { outline: 2px solid var(--peri); outline-offset: 3px; border-radius: 3px }
 
-.top { display: flex; justify-content: space-between; align-items: center; padding: 18px 0 }
-.name { font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: .02em; text-decoration: none; color: var(--ink) }
-.top nav { display: flex; gap: 4px; margin-right: -12px }
-.top nav a { border-radius: 6px; padding: 10px 12px; min-height: 44px; text-decoration: none; color: var(--soft) }
-.top nav a:hover { background: var(--lift); color: var(--ink) }
-.top nav a.active { color: var(--ink) }
-footer { margin-top: auto; padding: 56px 0 28px; color: var(--soft); font-size: 15px }
+header { display: flex; justify-content: space-between; align-items: center; height: 72px; font-size: 15px }
+header a, header button { color: var(--soft); text-decoration: none }
+header a:hover, header button:hover { color: var(--ink) }
+.mark { display: flex; align-items: center; gap: 9px; min-height: 44px }
+.mark .legs { stroke-width: 3.4 }
+nav { display: flex; margin-right: -12px }
+nav > * { min-height: 44px; padding: 9px 12px }
+nav button { min-width: 58px }
 
-h1 { font-weight: 600; font-size: clamp(22px, 2vw, 27px); line-height: 1.2; letter-spacing: -.02em; text-wrap: balance }
+main { padding: clamp(28px, 6vh, 60px) 0 72px }
+h1, h2, .price, .ad h3, .call strong { font-family: 'Geist Serif', Georgia, serif; font-weight: 400 }
+h1 { font-size: clamp(32px, 5.4vw, 40px); line-height: 1.12; letter-spacing: -.012em; margin-bottom: 18px }
+h2 { font-size: 29px; line-height: 1.2; letter-spacing: -.008em; margin: 68px 0 14px }
+main > p + p { margin-top: 16px }
+main > p a, footer a { color: inherit; text-decoration-color: var(--line); text-decoration-thickness: 1px; text-underline-offset: 3px }
+main > p a:hover, footer a:hover { color: var(--peri); text-decoration-color: currentColor }
 
-.picks { display: flex; gap: 10px; flex-wrap: wrap }
-.picks div { display: flex; flex-wrap: wrap }
-.picks button { min-height: 44px; padding: 8px 14px; border-radius: 6px }
-.picks button:hover { background: var(--lift) }
-.picks button:active { background: var(--press) }
-.picks button[aria-pressed=true] { background: var(--paper) }
+/* choices live inside the sentence */
+.say { color: var(--peri); padding: 6px 0; margin: -6px 0 }
+.say:hover { color: var(--ink) }
+.say[aria-pressed=true] { color: var(--ink); cursor: default }
 
-.check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 372px); column-gap: clamp(28px, 3.6vw, 56px); row-gap: 18px; align-items: start; padding-top: 6px }
-
-.ad { position: relative; background: var(--paper); border-radius: 8px; padding: clamp(18px, 2.6vw, 38px) clamp(18px, 3vw, 44px) clamp(24px, 3vw, 44px); min-height: 480px }
-.price-row { line-height: 1; padding: 20px 0 38px }
-.price { display: inline-block; font-weight: 600; font-size: clamp(84px, 10.4vw, 148px); line-height: .86; letter-spacing: -.055em; white-space: nowrap; font-feature-settings: 'lnum' }
-.ad h2 { font-weight: 600; font-size: clamp(20px, 1.8vw, 24px); line-height: 1.4; letter-spacing: -.02em; margin-bottom: 8px }
-.words { white-space: pre-line; font-size: 16px; line-height: 2.1; max-width: 66ch }
+.panel { background: var(--panel); border-radius: 14px; margin: 26px 0 }
+.ad { position: relative; padding: 34px clamp(20px, 5.4vw, 40px) 34px }
+.price-row { line-height: 1; padding: 6px 0 24px }
+.price { display: inline-block; font-size: clamp(56px, 11vw, 76px); line-height: .95; letter-spacing: -.03em; white-space: nowrap }
+.ad h3 { font-size: 24px; line-height: 1.4; margin-bottom: 4px }
+.words { white-space: pre-line; font-size: 16px; line-height: 2.1 }
 .keep { white-space: nowrap }
-.tied { font-weight: 600; line-height: 1.35; margin: 0 7px }
-.ad h2 .tied { font-weight: inherit; letter-spacing: inherit }
-.price:is(button), .tied { touch-action: manipulation }
+.tied { font-weight: 550; line-height: 1.35; margin: 0 8px 0 6px }
+.ad h3 .tied { font: inherit; line-height: 1.2 }
 .thread { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible }
-.thread > path { fill: none; stroke: url(#silk); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s }
-.thread > .big { stroke-width: 4 }
-.thread > .hang { stroke-width: 1.6; transition: opacity .15s }
-.thread > .rest { opacity: .38 }
-.legs, .shut { fill: none; stroke: var(--thread); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round }
-.body { fill: url(#shell) }
-.eyes { fill: var(--paper) }
-.shut { stroke: var(--paper); stroke-width: 2 }
+.thread > path { fill: none; stroke: var(--peri); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: opacity .2s }
+.thread > .big { stroke-width: 2.4 }
+.thread > .hang { stroke-width: 1.2 }
+.thread > .rest { opacity: .32 }
+.legs, .shut { fill: none; stroke: var(--peri); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+.body { fill: var(--peri) }
+.eyes { fill: var(--panel) }
+.shut { stroke: var(--panel); stroke-width: 2 }
 
-.notes h2 { font-weight: 600; font-size: clamp(26px, 2.2vw, 30px); line-height: 1.15; letter-spacing: -.03em; padding-top: 14px }
-.notes > p { margin: 8px 0 18px; color: var(--soft) }
-.notes ul { list-style: none; padding: 0; margin: 0 -14px }
-.notes li button, .notes li div { border-radius: 6px; display: block; width: 100%; padding: 10px 14px }
-.notes li button:hover { background: var(--lift) }
-.notes li button:active, .notes li button[aria-pressed=true] { background: var(--press) }
-.notes b { display: block; font-weight: 600; font-size: 16px; line-height: 1.35 }
-.notes li span { display: block; font-size: 14.5px; line-height: 1.5; color: var(--soft) }
-.notes [aria-pressed=true] span { color: var(--ink) }
+.write { padding: 14px; display: flex; flex-direction: column; min-height: 440px }
+.write textarea { flex: 1; width: 100%; padding: 16px clamp(8px, 4vw, 26px); border: 0; background: none; line-height: 1.7; resize: none; outline: none }
+.write textarea::placeholder { color: var(--soft); opacity: 1 }
+.write div { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 48px; padding-left: clamp(8px, 4vw, 26px) }
+.write div p { font-size: 15px; line-height: 1.4 }
+.write div button { flex: none; min-width: 104px; min-height: 48px; border-radius: 8px; background: var(--peri); color: var(--ground); font-weight: 550; text-align: center }
+.write div button:hover { background: var(--ink) }
+.write div button:disabled { opacity: .6; cursor: default }
 
-.lead { grid-column: 1 / -1 }
-.paste { display: flex; gap: 8px; margin: 16px 0 8px }
-.paste textarea { flex: 1; min-width: 0; height: 52px; padding: 13px 16px; border: 1px solid var(--press); border-radius: 6px; background: var(--paper); line-height: 24px; resize: none; overflow: hidden; white-space: pre }
-.paste textarea::placeholder { color: var(--soft); opacity: 1 }
-.paste textarea:focus { outline: 2px solid var(--thread); outline-offset: -1px }
-.go { flex: none; width: 104px; height: 52px; border-radius: 6px; background: var(--ink); color: var(--ground); font-weight: 600; text-align: center }
-.go:hover { background: var(--thread) }
-.go:disabled { opacity: .6; cursor: default }
-.try { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 44px }
-.try > span { color: var(--soft) }
-.try p { margin-left: auto; font-weight: 500 }
+.call strong { font-size: 25px; line-height: 1.3; margin-right: 4px }
+.call { color: var(--soft) }
+.call strong { color: var(--ink) }
+.why { list-style: none; padding: 0; margin: 10px -12px 0 }
+.why li > * { display: grid; grid-template-columns: 178px 1fr; gap: 20px; width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 16px; line-height: 1.55 }
+.why b { font-weight: 550 }
+.why span { color: var(--soft) }
+.why button b { color: var(--peri) }
+.why button:hover, .why [aria-pressed=true] { background: var(--panel) }
+.why [aria-pressed=true] span { color: var(--ink) }
 
-.how { padding-top: 6px }
-.how .picks { margin: 16px 0 0 }
-.found { display: flex; align-items: center; gap: 20px; margin: 14px 0 20px; min-height: 100px }
-.found b { font-weight: 600; font-size: 96px; line-height: .9; letter-spacing: -.055em; color: var(--thread); font-variant-numeric: tabular-nums }
-.found span { max-width: 34ch; font-size: 19px; line-height: 1.4 }
-.page { display: block; width: 100%; height: auto }
+.field { padding: clamp(18px, 4.4vw, 32px) }
+.field svg { display: block; width: 100%; height: auto }
 .quiet { fill: var(--faint) }
-.hit { fill: var(--thread) }
-.read { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(32px, 6vw, 88px); margin-top: 56px }
-.read h2 { font-weight: 600; font-size: 25px; line-height: 1.25; letter-spacing: -.02em; margin-bottom: 12px }
-.read p { max-width: 60ch }
-.read p + p { margin-top: 12px }
+.lit { fill: var(--peri) }
+figcaption { margin-top: 16px; min-height: 1.55em; font-size: 15px; line-height: 1.55; color: var(--soft) }
+footer { margin-top: 68px; font-size: 15px; color: var(--soft) }
 
-@media (max-width: 899px) {
-  .check, .read { grid-template-columns: minmax(0, 1fr) }
-  .ad { min-height: 0 }
-  .price { font-size: clamp(72px, 23vw, 148px) }
-  .price.long { font-size: clamp(56px, 18vw, 148px) }
-  .words { font-size: 16.5px }
-  .notes { margin-top: 10px }
-}
-@media (max-width: 520px) {
-  .top { padding: 10px 0 }
-  .name { font-size: 28px }
-  .top nav a { padding: 11px 9px; font-size: 16px }
-  .top nav { margin-right: -9px }
-  .go { width: 84px }
-  .try > span { display: none }
-  .try .picks { margin-left: 0 }
-  .try p { margin: 6px 0 }
-  .picks button { padding: 8px 10px; font-size: 16px }
-  .found b { font-size: 88px }
-  .found span { font-size: 16.5px }
+@media (max-width: 560px) {
+  body { font-size: 16.5px }
+  main { padding-top: 18px }
+  .panel { margin-left: -8px; margin-right: -8px }
+  figcaption { min-height: 4.65em }
+  .why li > * { grid-template-columns: 1fr; gap: 0 }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

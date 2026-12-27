@@ -13,9 +13,9 @@
   "description": "Checks a rental ad for signs of a scam",
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.1",
+    "@fontsource/geist-serif": "^6.0.1",
     "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.20.1"
+    "react-dom": "^18.2.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.37",

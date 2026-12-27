@@ -1,0 +1,97 @@
+import { useMemo, useRef, useState } from 'react'
+import Ad from './components/Ad'
+import apiService from './services/apiService'
+import { checkAd, fromServer, readAd, verdict } from './checks'
+import { samples } from './samples'
+
+const isLink = (s) => /^https?:\/\/\S+$/i.test(s.trim())
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+export default function Checker() {
+  const [text, setText] = useState(samples[0].text)
+  const [which, setWhich] = useState(samples[0].id)
+  const [draft, setDraft] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [oops, setOops] = useState('')
+  const [active, setActive] = useState(null)
+  const area = useRef(null)
+  const panel = useRef(null)
+  const writing = which === 'write'
+
+  const ad = useMemo(() => readAd(text), [text])
+  const off = useMemo(() => checkAd(ad), [ad])
+  const call = verdict(off)
+
+  const show = (words, id) => { setText(words); setWhich(id); setActive(null); setOops('') }
+  const write = () => { setWhich('write'); setOops(''); setTimeout(() => area.current?.focus()) }
+
+  const check = async (e) => {
+    e?.preventDefault()
+    if (!draft.trim()) { setOops('Paste the ad first.'); return }
+    if (!isLink(draft)) {
+      if (draft.trim().length < 30) { setOops('That’s too short to check. Paste the whole ad.'); return }
+      show(draft, 'mine')
+      return
+    }
+    setBusy(true)
+    setOops('')
+    try {
+      show(fromServer(await apiService.checkListing(draft.trim())), 'mine')
+    } catch {
+      setOops('Couldn’t open that link. Copy the words from the ad and paste them here instead.')
+    }
+    setBusy(false)
+  }
+
+  // pasting a whole ad checks it right away
+  const paste = (e) => {
+    const words = e.clipboardData.getData('text').slice(0, 6000)
+    if (draft || isLink(words) || words.trim().length < 30) return
+    e.preventDefault()
+    setDraft(words)
+    show(words, 'mine')
+  }
+
+  const pick = (id, from) => {
+    setActive((was) => (was === id ? null : id))
+    // the reasons sit under the ad, so bring the other half back if it's off screen
+    const to = from === 'why' ? panel.current?.querySelector(`[data-tie="${id}"]`) : document.getElementById(`why-${id}`)
+    const r = to?.getBoundingClientRect()
+    if (r && (r.top < 70 || r.bottom > window.innerHeight - 20)) to.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' })
+  }
+
+  const Choice = ({ id, children, onClick }) => (
+    <button type="button" className="say" aria-pressed={which === id} onClick={onClick}>{children}</button>
+  )
+  const [cheap, plain, loud] = samples.map((s) => <Choice key={s.id} id={s.id} onClick={() => show(s.text, s.id)}>{s.name}</Choice>)
+
+  return (
+    <>
+      <p>Try a made up ad that’s {cheap}, {plain} or {loud}. You can also <Choice id="write" onClick={write}>{which === 'mine' ? 'paste another' : 'paste your own'}</Choice>.</p>
+      <div className="panel" ref={panel}>
+        {writing ? (
+          <form className="write" onSubmit={check}>
+            <textarea ref={area} aria-label="The ad’s words or its link" aria-describedby="oops" placeholder="The ad’s words or its link" value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
+            <div><p id="oops" role="alert">{oops}</p><button type="submit" disabled={busy}>{busy ? 'Opening' : 'Check it'}</button></div>
+          </form>
+        ) : <Ad key={text} {...{ ad, off, active }} onPick={(id) => pick(id, 'ad')} />}
+      </div>
+      {!writing && (
+        <section aria-live="polite">
+          <p className="call"><strong>{call.say}</strong> {call.then}</p>
+          <ul className="why">
+            {off.map((o) => {
+              const words = o.says || (o.part === 'price' ? '$' + ad.price.toLocaleString('en-US') : ad[o.part].slice(o.start, o.end))
+              const inside = <><b>{words}</b><span>{o.why}</span></>
+              return (
+                <li key={o.id} id={`why-${o.id}`}>
+                  {o.part ? <button type="button" aria-pressed={active === o.id} onClick={() => pick(o.id, 'why')}>{inside}</button> : <div>{inside}</div>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+    </>
+  )
+}

@@ -74,9 +74,9 @@ export default function Ad({ ad, off, active, onPick }) {
     })
     const p = rel(el.querySelector('.price').getBoundingClientRect())
     const w = el.clientWidth
-    const k = Math.min(1.45, Math.max(0.95, w / 520))
+    const k = 1
     const right = p.x + p.w
-    setShape({ loops, w, h: el.clientHeight, home: { x: Math.min(w - 34 * k, Math.max(right + (w - right) * 0.52, right + 40 * k)), y: p.y + p.h * 0.6, k } })
+    setShape({ loops, w, h: el.clientHeight, home: { x: w - Math.max(46, Math.min(w * 0.17, w - right - 52)), y: p.y + p.h * 0.62, k } })
   }, [off])
 
   useLayoutEffect(() => {
@@ -105,7 +105,7 @@ export default function Ad({ ad, off, active, onPick }) {
     if (!s) return
     at.current = s
     spider.current.setAttribute('transform', `translate(${s.x} ${s.y}) scale(${s.k}) rotate(${Math.sin(step) * 5})`)
-    line.current.setAttribute('d', `M${s.x} -4V${s.y - 14 * s.k}`)
+    line.current.setAttribute('d', `M${s.x} 0V${s.y - 14 * s.k}`)
     line.current.style.opacity = s.k > 0.8 ? 1 : 0
   }, [])
 
@@ -171,25 +171,16 @@ export default function Ad({ ad, off, active, onPick }) {
 
   const priceTie = off.find((o) => o.part === 'price')
   const price = ad.price ? '$' + ad.price.toLocaleString('en-US') : 'No price'
-  const size = price.length > 4 ? 'price long' : 'price'
   return (
     <article className="ad" ref={box}>
       <p className="price-row">
         {priceTie
-          ? <button type="button" className={size} data-tie="price" aria-pressed={active === 'price'} onClick={() => onPick('price')}>{price}</button>
-          : <span className={size}>{price}</span>}
+          ? <button type="button" className="price" data-tie="price" aria-pressed={active === 'price'} onClick={() => onPick('price')}>{price}</button>
+          : <span className="price">{price}</span>}
       </p>
-      {ad.title && <h2><Words text={ad.title} part="title" {...{ off, active, onPick }} /></h2>}
+      {ad.title && <h3><Words text={ad.title} part="title" {...{ off, active, onPick }} /></h3>}
       <div className="words"><Words text={ad.body} part="body" {...{ off, active, onPick }} /></div>
       <svg className="thread" aria-hidden="true" width={shape.w} height={shape.h}>
-        <defs>
-          <linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={shape.w * 0.72} y2="260" spreadMethod="reflect">
-            {['a', 'b', 'c', 'd'].map((c, i) => <stop key={c} offset={i / 3} style={{ stopColor: `var(--${c})` }} />)}
-          </linearGradient>
-          <linearGradient id="shell" x1="0.1" y1="0" x2="0.9" y2="1">
-            {['d', 'c', 'b', 'a'].map((c, i) => <stop key={c} offset={i / 3} style={{ stopColor: `var(--${c})` }} />)}
-          </linearGradient>
-        </defs>
         <path ref={line} className="hang" />
         {shape.loops.map((l) => (
           <path key={l.id} ref={(el) => { paths.current[l.id] = el }} d={l.d} className={(l.big ? 'big ' : '') + (active && active !== l.id ? 'rest' : '')} />

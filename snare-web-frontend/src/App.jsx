@@ -1,30 +1,47 @@
-import { BrowserRouter, HashRouter, Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import Check from './pages/Check'
-import HowItWorks from './pages/HowItWorks'
+import { useEffect, useState } from 'react'
+import Checker from './Checker'
+import Field from './Field'
 
-// hash links let a copy of the site run from a folder, without a server sending every page to index.html
-const Router = import.meta.env.VITE_HASH_LINKS ? HashRouter : BrowserRouter
+function useShade() {
+  const [light, setLight] = useState(() => { try { return localStorage.getItem('shade') === 'light' } catch { return false } })
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-light', light)
+    try { localStorage.setItem('shade', light ? 'light' : 'dark') } catch { /* fine, it just won't remember */ }
+  }, [light])
+  return [light, () => setLight((v) => !v)]
+}
 
 export default function App() {
+  const [light, flip] = useShade()
   return (
-    <Router>
-      <header className="top">
-        <Link className="name" to="/">SNARE</Link>
+    <>
+      <header>
+        <a className="mark" href="#top">
+          <svg viewBox="-32 -32 64 62" width="26" height="25" aria-hidden="true">
+            <g className="legs"><path d="M-10-5Q-19-17-27-5M-12 0Q-25-7-30 7M-12 5Q-25 5-26 18M-8 9Q-18 14-16 25M10-5Q20-16 27-3M12 0Q26-6 30 8M12 5Q24 6 25 19M8 9Q17 15 14 26" /></g>
+            <ellipse className="body" rx="16" ry="15.5" />
+          </svg>
+          snare
+        </a>
         <nav>
-          <NavLink to="/" end>Check an ad</NavLink>
-          <NavLink to="/how-it-works">How it works</NavLink>
+          <a href="https://github.com/svnsvnsvn/SNARE">code</a>
+          <button type="button" onClick={flip}>{light ? 'dark' : 'light'}</button>
         </nav>
       </header>
-      <Routes>
-        <Route path="/" element={<Check />} />
-        <Route path="/how-it-works" element={<HowItWorks />} />
-        <Route path="/why" element={<Navigate to="/how-it-works" replace />} />
-        <Route path="/about-us" element={<Navigate to="/how-it-works" replace />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <footer>
-        Made by <a href="https://github.com/svnsvnsvn">Ann Ubaka</a> and <a href="https://github.com/Elias-Missa">Elias Missa</a>. The code is <a href="https://github.com/svnsvnsvn/SNARE">on GitHub</a>.
-      </footer>
-    </Router>
+      <main id="top">
+        <h1>Is this rental ad a scam?</h1>
+        <p>SNARE began as a hackathon project. <a href="https://github.com/Elias-Missa">Elias Missa</a> and I saved 2,102 Florida rental ads from Craigslist and went looking for the ones that didn’t fit in. Now it can read an ad for you. A spider goes through it and ties a thread around anything that sounds like a scam.</p>
+        <Checker />
+
+        <h2>The 2,102 ads</h2>
+        <Field />
+        <p>The 52 sat 30 km from the center of their city on average. The ads no model picked sat 5 km away. The odd ones weren’t cheaper though. They asked $2,057 on average and the unpicked ones asked $1,748.</p>
+
+        <h2>What it can’t tell you</h2>
+        <p>Odd isn’t the same as fake. Nobody has gone through these ads and marked the real scams, so I can’t say how often the models are right.</p>
+        <p>The models aren’t connected to the checker yet either. An ad you paste goes through written rules: rent far below those 2,102 ads and the warning signs in the <a href="https://consumer.ftc.gov/articles/rental-listing-scams">FTC’s guide to rental scams</a>. That happens in your browser and nothing is saved. A link goes to the SNARE server, which opens the ad for you.</p>
+        <footer>Made by <a href="https://svn7svn.com">Ann Ubaka</a> and <a href="https://github.com/Elias-Missa">Elias Missa</a>.</footer>
+      </main>
+    </>
   )
 }
