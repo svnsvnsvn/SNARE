@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { play, start } from '@anaarsonist/ruido'
 import Ad from './components/Ad'
 import apiService from './services/apiService'
 import { checkAd, fromServer, readAd, verdict } from './checks'
@@ -16,6 +17,7 @@ export default function Checker() {
   const [active, setActive] = useState(null)
   const [peek, setPeek] = useState(null)
   const [settled, setSettled] = useState(false)
+  const [prevWords, setPrevWords] = useState(null)
   const area = useRef(null)
   const panel = useRef(null)
   const writing = which === 'write'
@@ -24,25 +26,63 @@ export default function Checker() {
   const off = useMemo(() => checkAd(ad), [ad])
   const call = verdict(off)
 
-  const show = (words, id) => { setText(words); setSettled(id !== 'mine'); setWhich(id); setActive(null); setPeek(null); setOops('') }
-  const write = () => { setWhich('write'); setOops(''); setTimeout(() => area.current?.focus()) }
+  const snapshotWords = () => {
+    const el = panel.current
+    if (!el || calm()) return null
+    const map = new Map()
+    el.querySelectorAll('[data-mkey]').forEach((node) => {
+      const r = node.getBoundingClientRect()
+      map.set(node.dataset.mkey, { left: r.left, top: r.top })
+    })
+    return map
+  }
+
+  const soundFor = (words) => {
+    const found = checkAd(readAd(words))
+    if (found.some((o) => o.weight === 3)) play('warning', { emphasis: 'normal' })
+    else if (!found.length) play('success', { emphasis: 'normal' })
+    else play('open', { emphasis: 'normal' })
+  }
+
+  const show = (words, id) => {
+    const isSampleSwap = id !== 'mine' && !writing
+    setPrevWords(isSampleSwap ? snapshotWords() : null)
+    setText(words)
+    setSettled(id !== 'mine')
+    setWhich(id)
+    setActive(null)
+    setPeek(null)
+    setOops('')
+    if (id === 'mine') soundFor(words)
+    else play('select', { emphasis: 'normal' })
+  }
+  const write = () => {
+    setWhich('write')
+    setOops('')
+    play('open', { emphasis: 'normal' })
+    setTimeout(() => area.current?.focus())
+  }
 
   const check = async (e) => {
     e?.preventDefault()
-    if (!draft.trim()) { setOops('Paste the ad first.'); return }
+    if (!draft.trim()) { setOops('Paste the ad first.'); play('error', { emphasis: 'normal' }); return }
     if (!isLink(draft)) {
-      if (draft.trim().length < 30) { setOops('That’s too short to check. Paste the whole ad.'); return }
+      if (draft.trim().length < 30) { setOops('That’s too short to check. Paste the whole ad.'); play('error', { emphasis: 'normal' }); return }
       show(draft, 'mine')
       return
     }
     setBusy(true)
     setOops('')
+    const loading = start('loading', { emphasis: 'normal' })
     try {
       show(fromServer(await apiService.checkListing(draft.trim())), 'mine')
     } catch {
       setOops('Couldn’t open that link. Copy the words from the ad and paste them here instead.')
+      play('error', { emphasis: 'normal' })
+    } finally {
+      loading.release()
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   // pasting a whole ad checks it right away
@@ -55,6 +95,7 @@ export default function Checker() {
   }
 
   const pick = (id, from) => {
+    play('tap', { emphasis: 'normal' })
     setActive((was) => (was === id ? null : id))
     // the reasons sit under the ad, so bring the other half back if it's off screen
     const to = from === 'why' ? panel.current?.querySelector(`[data-tie="${id}"]`) : document.getElementById(`why-${id}`)
@@ -74,16 +115,16 @@ export default function Checker() {
   return (
     <>
       <p>Try a made up ad that’s {cheap}, {plain} or {loud}. You can also <Choice id="write" onClick={write}>{which === 'mine' ? 'paste another' : 'paste your own'}</Choice>.</p>
-      <div className="panel" ref={panel}>
+      <div className="panel checker-panel" ref={panel}>
         {writing ? (
           <form className="write" onSubmit={check}>
-            <textarea ref={area} aria-label="The ad’s words or its link" aria-describedby="oops" placeholder="The ad’s words or its link" value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
+            <textarea ref={area} data-ruido="type" data-ruido-emphasis="normal" aria-label="The ad’s words or its link" aria-describedby="oops" placeholder="The ad’s words or its link" value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
             <div><p id="oops" role="alert">{oops}</p><button type="submit" disabled={busy}>{busy ? 'Opening' : 'Check it'}</button></div>
           </form>
-        ) : <Ad key={text} {...{ ad, off, point, settled }} active={lit} onPick={(id) => pick(id, 'ad')} />}
+        ) : <Ad key={text} {...{ ad, off, point, settled, prevWords }} active={lit} onPick={(id) => pick(id, 'ad')} />}
       </div>
       {!writing && (
-        <section aria-live="polite">
+        <section key={which} className="reasons" aria-live="polite">
           <p className="call"><strong>{call.say}</strong> {call.then}</p>
           <ul className="why">
             {off.map((o) => {

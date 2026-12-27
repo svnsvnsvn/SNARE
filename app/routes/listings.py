@@ -1,119 +1,102 @@
-# API endpoints (routers)
-# The logic for scraping, detecting, etc.
+"""API routes for checking rental listings and inspecting model status."""
+
+import logging
+from typing import Any, Dict
+
 from fastapi import APIRouter, HTTPException
-from app.models.listing import ListingRequest
-from app.scrapers.scrapeData import scrape_listing, save_scraped_data
-from app.scrapers.extractFeatures import extractFeatures
+
+from app.models.listing import AnalysisResponse, ListingRequest, ManualListingRequest
+from app.scrapers.scrapeData import save_scraped_data, scrape_listing
 from ml.anomaly_detector import SNAREAnomalyDetector
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
-print("Starting...")
 
-# Initialize the anomaly detector once when the module loads
+# Initialize the anomaly detector once when the module loads.
 try:
     anomaly_detector = SNAREAnomalyDetector()
-    print("SNARE anomaly detector initialized successfully")
-except Exception as e:
-    print(f"Warning: Could not initialize anomaly detector: {e}")
+    logger.info("SNARE anomaly detector initialized successfully")
+except Exception as exc:
+    logger.warning("Could not initialize anomaly detector: %s", exc)
     anomaly_detector = None
 
-@router.post("/check_listing")
-async def check_listing(request: ListingRequest):  
-    print("Checking listing...")
+
+def _analyze_listing(url: str, listing_data: Dict[str, Any]) -> AnalysisResponse:
+    """Run anomaly detection on a listing dict and build a consistent response."""
+    if anomaly_detector and listing_data:
+        anomaly_results = anomaly_detector.detect_anomaly(listing_data)
+        note = anomaly_results.get("note")
+    else:
+        anomaly_results = {
+            "is_suspicious": False,
+            "confidence_score": 0.0,
+            "anomaly_score": 0.0,
+        }
+        note = "Anomaly detector not available"
+
+    return AnalysisResponse(
+        url=url,
+        is_suspicious=bool(anomaly_results.get("is_suspicious", False)),
+        name=listing_data.get("listing_name") or "Unknown",
+        confidence_score=float(anomaly_results.get("confidence_score", 0.0)),
+        anomaly_score=float(anomaly_results.get("anomaly_score", 0.0)),
+        analysis=anomaly_results.get("feature_analysis", {}),
+        model_predictions=anomaly_results.get("model_predictions", {}),
+        scraped_data=listing_data,
+        note=note,
+    )
+
+
+@router.post("/check_listing", response_model=AnalysisResponse)
+async def check_listing(request: ListingRequest) -> AnalysisResponse:
+    """Scrape a supported rental listing URL and run anomaly detection."""
+    target_url = str(request.url)
     try:
-        # Step 1: Scrape the listing data from the URL
-        listing_list, source = scrape_listing(request.url)
-        listing_data = listing_list[0] if listing_list else {}
-        
+        result = scrape_listing(target_url)
+        if not result:
+            raise HTTPException(
+                status_code=422,
+                detail="Could not extract listing data from that URL.",
+            )
+
+        listing_list, source = result
+        listing_data = listing_list[0] if listing_list else None
+        if not listing_data:
+            raise HTTPException(
+                status_code=422,
+                detail="No listing details were found at that URL.",
+            )
+
         save_scraped_data(listing_list, source)
-        print("\nScraped data saved to database")
-        
-        # Step 2: Detect anomalies in the scraped data using trained models
-        anomaly_results = {}
-        if anomaly_detector and listing_data:
-            print("Analyzing listing for anomalies...")
-            anomaly_results = anomaly_detector.detect_anomaly(listing_data)
-            is_suspicious = anomaly_results.get("is_suspicious", False)
-            print(f"Anomaly detection complete. Is suspicious: {is_suspicious}")
-        else:
-            # Fallback if detector not available
-            is_suspicious = False
-            anomaly_results = {
-                "is_suspicious": False,
-                "confidence_score": 0.0,
-                "anomaly_score": 0.0,
-                "note": "Anomaly detector not available"
-            }
-                
-        return {
-            "url": request.url, 
-            "is_suspicious": is_suspicious,
-            "name": listing_data.get("listing_name", "Unknown") if listing_data else "Unknown",
-            "confidence_score": anomaly_results.get("confidence_score", 0.0),
-            "anomaly_score": anomaly_results.get("anomaly_score", 0.0),
-            "analysis": anomaly_results.get("feature_analysis", {}),
-            "model_predictions": anomaly_results.get("model_predictions", {}),
-            "scraped_data": listing_data
-        }
-    
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        return _analyze_listing(target_url, listing_data)
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Failed to check listing URL: %s", target_url)
+        raise HTTPException(status_code=500, detail="Internal error while checking listing.")
 
 
-@router.post("/check_manual_listing")
-async def check_manual_listing(listing_data: dict):
+@router.post("/check_manual_listing", response_model=AnalysisResponse)
+async def check_manual_listing(request: ManualListingRequest) -> AnalysisResponse:
     """Analyze manually entered listing data for anomalies."""
-    print("Checking manually entered listing...")
     try:
-        # Step 1: Process the manual listing data
-        print(f"Received manual listing: {listing_data.get('listing_name', 'Unknown')}")
-        
-        # Save to database if desired (optional)
-        # save_manual_listing(listing_data)
-        
-        # Step 2: Detect anomalies in the manual data using trained models
-        anomaly_results = {}
-        if anomaly_detector and listing_data:
-            print("Analyzing manual listing for anomalies...")
-            anomaly_results = anomaly_detector.detect_anomaly(listing_data)
-            is_suspicious = anomaly_results.get("is_suspicious", False)
-            print(f"Manual anomaly detection complete. Is suspicious: {is_suspicious}")
-        else:
-            # Fallback if detector not available
-            is_suspicious = False
-            anomaly_results = {
-                "is_suspicious": False,
-                "confidence_score": 0.0,
-                "anomaly_score": 0.0,
-                "note": "Anomaly detector not available"
-            }
-                
-        return {
-            "url": "manual_entry", 
-            "is_suspicious": is_suspicious,
-            "name": listing_data.get("listing_name", "Unknown"),
-            "confidence_score": anomaly_results.get("confidence_score", 0.0),
-            "anomaly_score": anomaly_results.get("anomaly_score", 0.0),
-            "analysis": anomaly_results.get("feature_analysis", {}),
-            "model_predictions": anomaly_results.get("model_predictions", {}),
-            "scraped_data": listing_data
-        }
-    
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        listing_data = request.model_dump(exclude_none=True)
+        return _analyze_listing("manual_entry", listing_data)
+    except Exception:
+        logger.exception("Failed to check manual listing")
+        raise HTTPException(status_code=500, detail="Internal error while checking listing.")
 
 
 @router.get("/model_info")
-async def get_model_info():
+async def get_model_info() -> Dict[str, Any]:
     """Get information about the loaded anomaly detection models."""
+    if not anomaly_detector:
+        return {
+            "error": "Anomaly detector not available",
+            "models_loaded": False,
+        }
     try:
-        if anomaly_detector:
-            return anomaly_detector.get_model_info()
-        else:
-            return {
-                "error": "Anomaly detector not available",
-                "models_loaded": False
-            }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
+        return anomaly_detector.get_model_info()
+    except Exception:
+        logger.exception("Failed to read model info")
+        raise HTTPException(status_code=500, detail="Internal error while reading model info.")

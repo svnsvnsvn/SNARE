@@ -415,3 +415,7 @@ logs/
 *.bak
 *.backup
 *.old
+
+# Local agent / design checker files
+AGENTS.md
+.taste-skill/

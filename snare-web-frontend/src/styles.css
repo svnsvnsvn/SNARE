@@ -20,7 +20,7 @@ button, textarea { font: inherit; color: inherit }
 button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation }
 :focus-visible { outline: 2px solid var(--peri); outline-offset: 3px; border-radius: 3px }
 
-header { display: flex; justify-content: space-between; align-items: center; height: 72px; font-size: 15px }
+header { position: sticky; top: 0; z-index: 10; background: var(--ground); display: flex; justify-content: space-between; align-items: center; height: 72px; font-size: 15px }
 header a, header button { color: var(--soft); text-decoration: none }
 header a:hover, header button:hover { color: var(--ink) }
 .mark { display: flex; align-items: center; gap: 9px; min-height: 44px }
@@ -29,7 +29,7 @@ nav { display: flex; margin-right: -12px }
 nav > * { min-height: 44px; padding: 9px 12px }
 nav button { min-width: 58px }
 
-main { padding: clamp(28px, 6vh, 60px) 0 72px }
+main { padding: clamp(28px, 6vh, 60px) 0 72px; scroll-margin-top: 72px }
 h1, h2, .price, .ad h3, .call strong { font-family: 'Gowun Batang', Georgia, serif; font-weight: 400 }
 h1 { font-size: clamp(32px, 5.4vw, 40px); line-height: 1.12; letter-spacing: -.012em; margin-bottom: 18px }
 h2 { font-size: 29px; line-height: 1.2; letter-spacing: -.008em; margin: 68px 0 14px }
@@ -43,25 +43,34 @@ main > p a:hover, footer a:hover { color: var(--peri); text-decoration-color: cu
 .say[aria-pressed=true] { color: var(--ink); cursor: default }
 
 .panel { background: var(--panel); border-radius: 14px; margin: 26px 0 }
-.ad { position: relative; padding: 34px clamp(20px, 5.4vw, 40px) 34px }
+.checker-panel { min-height: 440px }
+.ad { position: relative; padding: 34px clamp(20px, 5.4vw, 40px) 34px; min-height: 440px }
 .price-row { line-height: 1; padding: 6px 0 24px }
 .price { display: inline-block; font-size: clamp(56px, 11vw, 76px); line-height: .95; letter-spacing: -.03em; white-space: nowrap }
 .ad h3 { font-size: 24px; line-height: 1.4; margin-bottom: 4px }
-.words { white-space: pre-line; font-size: 16px; line-height: 2.1 }
+.words { white-space: pre-line; font-size: 16px; line-height: 1.9 }
 .keep { white-space: nowrap }
-.tied { font-weight: 550; line-height: 1.35; margin: 0 8px 0 6px }
+.tied { font-weight: 550; line-height: 1.35; margin: 0 1px }
 .ad h3 .tied { font: inherit; line-height: 1.2 }
 .thread { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible }
-.loop, .hang { fill: none; stroke: var(--peri); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.loop { transition: opacity .45s ease }
-.loop.big { stroke-width: 2.4 }
-.loop.rest { opacity: .3 }
-.hang { stroke-width: 1.2 }
-/* the only movement: the spider comes down once while the thread goes around the words */
-.fresh .lower { animation: lower 2.4s cubic-bezier(.3, .1, .2, 1) both }
-.fresh .loop { stroke-dasharray: 1 1; animation: tie 1.6s cubic-bezier(.45, 0, .3, 1) calc(.7s + var(--i) * .16s) backwards }
+.loop, .hang, .lead { fill: none; stroke: var(--peri); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.loop, .lead { transition: opacity .35s ease }
+.loop.big { stroke-width: 1.75 }
+.loop.rest { opacity: .2 }
+.lead { stroke-width: 1.1; opacity: .6 }
+.lead.rest { opacity: .16 }
+.hang { stroke-width: 1.1; opacity: .7 }
+/* the only movement: the spider comes down once while the thread marks the words */
+.fresh .lower { animation: lower 1.6s cubic-bezier(.25, .1, .2, 1) both }
+.fresh .lead { stroke-dasharray: 1 1; animation: tie .65s cubic-bezier(.4, 0, .2, 1) .35s backwards }
+.fresh .loop.big { stroke-dasharray: 1 1; animation: tie .95s cubic-bezier(.4, 0, .2, 1) .45s backwards }
+.fresh .loop:not(.big) { stroke-dasharray: 1 1; animation: tie .55s cubic-bezier(.4, 0, .2, 1) calc(.6s + var(--i) * .08s) backwards }
 @keyframes lower { from { transform: translateY(-130px) } }
-@keyframes tie { from { stroke-dashoffset: 1; opacity: 0 } 6% { opacity: 1 } }
+@keyframes tie { from { stroke-dashoffset: 1; opacity: 0 } 8% { opacity: 1 } }
+/* shared words fly from their old spot to their new spot like PowerPoint Morph */
+.morph-word { display: inline-block; will-change: transform, opacity }
+.reasons { animation: reasons-in .32s cubic-bezier(.22, 1, .36, 1) both }
+@keyframes reasons-in { from { opacity: 0 } }
 .legs, .shut { fill: none; stroke: var(--peri); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
 .body { fill: var(--peri) }
 .eyes { fill: var(--panel) }

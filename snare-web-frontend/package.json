@@ -12,6 +12,7 @@
   "license": "ISC",
   "description": "Checks a rental ad for signs of a scam",
   "dependencies": {
+    "@anaarsonist/ruido": "^0.2.4",
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "@fontsource/gowun-batang": "^6.0.0",
     "react": "^18.2.0",

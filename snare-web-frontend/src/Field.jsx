@@ -43,7 +43,7 @@ export default function Field() {
   const cols = useCols()
   const hit = (by) => [...on].every((c) => by.includes(c))
   const cells = (want) => ads.reduce((d, by, i) => (hit(by) === want ? d + `M${(i % cols) * 10 + 1.6} ${Math.floor(i / cols) * 10}h4.8q1.6 0 1.6 1.6v4.8q0 1.6-1.6 1.6h-4.8q-1.6 0-1.6-1.6v-4.8q0-1.6 1.6-1.6z` : d), '')
-  const Model = ({ id, children }) => <button type="button" className="say" aria-pressed={on === id} onClick={() => setOn(id)}>{children}</button>
+  const Model = ({ id, children }) => <button type="button" className="say" data-ruido="select" data-ruido-emphasis="normal" aria-pressed={on === id} onClick={() => setOn(id)}>{children}</button>
   return (
     <>
       <p>Three models looked for ads that didn’t fit with the rest. <Model id="f">Isolation Forest</Model> picked 296, <Model id="d">DBSCAN</Model> picked 461 and <Model id="l">Local Outlier Factor</Model> picked 211. <Model id="fdl">All three</Model> agreed on 52.</p>
