@@ -67,19 +67,18 @@ main > p a:hover, footer a:hover { color: var(--peri); text-decoration-color: cu
 .write div { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 48px; padding-left: clamp(8px, 4vw, 26px) }
 .write div p { font-size: 15px; line-height: 1.4 }
 .write div button { flex: none; min-width: 104px; min-height: 48px; border-radius: 8px; background: var(--peri); color: var(--ground); font-weight: 550; text-align: center }
-.write div button:hover { background: var(--ink) }
+.write div button:hover { background: color-mix(in srgb, var(--peri) 84%, var(--ink)) }
 .write div button:disabled { opacity: .6; cursor: default }
 
 .call strong { font-size: 25px; line-height: 1.3; margin-right: 4px }
 .call { color: var(--soft) }
 .call strong { color: var(--ink) }
-.why { list-style: none; padding: 0; margin: 10px -12px 0 }
-.why li > * { display: grid; grid-template-columns: 178px 1fr; gap: 20px; width: 100%; padding: 8px 12px; border-radius: 8px; font-size: 16px; line-height: 1.55 }
+.why { list-style: none; padding: 0; margin-top: 10px }
+.why li > * { display: grid; grid-template-columns: 178px 1fr; gap: 20px; width: 100%; padding: 8px 0; font-size: 16px; line-height: 1.55 }
 .why b { font-weight: 550 }
-.why span { color: var(--soft) }
+.why span { color: var(--soft); transition: color .15s }
 .why button b { color: var(--peri) }
-.why button:hover, .why [aria-pressed=true] { background: var(--panel) }
-.why [aria-pressed=true] span { color: var(--ink) }
+.why .lit span { color: var(--ink) }
 
 .field { padding: clamp(18px, 4.4vw, 32px) }
 .field svg { display: block; width: 100%; height: auto }

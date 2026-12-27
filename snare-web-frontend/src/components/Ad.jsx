@@ -30,7 +30,7 @@ function loop({ x, y, w, h }, seed, big) {
   return d
 }
 
-function Words({ text, part, off, active, onPick }) {
+function Words({ text, part, off, active, onPick, point }) {
   const here = off.filter((o) => o.part === part && o.start != null).sort((a, b) => a.start - b.start)
   const out = []
   let at = 0
@@ -40,7 +40,7 @@ function Words({ text, part, off, active, onPick }) {
     const stop = text.slice(o.end).match(/^[.,;:!?]*/)[0]
     out.push(
       <span key={o.id} className="keep">
-        <button type="button" className="tied" data-tie={o.id} aria-pressed={active === o.id} onClick={() => onPick(o.id)}>
+        <button type="button" className="tied" data-tie={o.id} aria-pressed={active === o.id} onClick={() => onPick(o.id)} {...point(o.id)}>
           {text.slice(o.start, o.end)}
         </button>{stop}
       </span>,
@@ -51,7 +51,7 @@ function Words({ text, part, off, active, onPick }) {
   return out
 }
 
-export default function Ad({ ad, off, active, onPick }) {
+export default function Ad({ ad, off, active, onPick, point }) {
   const box = useRef(null)
   const spider = useRef(null)
   const line = useRef(null)
@@ -175,11 +175,11 @@ export default function Ad({ ad, off, active, onPick }) {
     <article className="ad" ref={box}>
       <p className="price-row">
         {priceTie
-          ? <button type="button" className="price" data-tie="price" aria-pressed={active === 'price'} onClick={() => onPick('price')}>{price}</button>
+          ? <button type="button" className="price" data-tie="price" aria-pressed={active === 'price'} onClick={() => onPick('price')} {...point('price')}>{price}</button>
           : <span className="price">{price}</span>}
       </p>
-      {ad.title && <h3><Words text={ad.title} part="title" {...{ off, active, onPick }} /></h3>}
-      <div className="words"><Words text={ad.body} part="body" {...{ off, active, onPick }} /></div>
+      {ad.title && <h3><Words text={ad.title} part="title" {...{ off, active, onPick, point }} /></h3>}
+      <div className="words"><Words text={ad.body} part="body" {...{ off, active, onPick, point }} /></div>
       <svg className="thread" aria-hidden="true" width={shape.w} height={shape.h}>
         <path ref={line} className="hang" />
         {shape.loops.map((l) => (
