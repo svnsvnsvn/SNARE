@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { play, start } from '@anaarsonist/ruido'
 import Ad from './components/Ad'
 import apiService from './services/apiService'
+import Config from './config/config'
 import { checkAd, fromServer, readAd, verdict } from './checks'
 import { samples } from './samples'
 
+const hint = Config.hasServer ? 'The ad’s words or its link' : 'The words from the ad'
 const isLink = (s) => /^https?:\/\/\S+$/i.test(s.trim())
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -29,7 +31,7 @@ export default function Checker() {
 
   // ask the FastAPI server for active model scores when viewing an ad
   useEffect(() => {
-    if (writing) return undefined
+    if (writing || !Config.hasServer) return undefined
     let cancelled = false
     setModelNote('Checking with the model server.')
     const payload = {
@@ -105,6 +107,7 @@ export default function Checker() {
       show(draft, 'mine')
       return
     }
+    if (!Config.hasServer) { setOops('Links don’t work here yet. Copy the words from the ad and paste them instead.'); play('error', { emphasis: 'normal' }); return }
     setBusy(true)
     setOops('')
     const loading = start('loading', { emphasis: 'normal' })
@@ -152,7 +155,7 @@ export default function Checker() {
       <div className="panel checker-panel" ref={panel}>
         {writing ? (
           <form className="write" onSubmit={check}>
-            <textarea ref={area} data-ruido="type" data-ruido-emphasis="normal" aria-label="The ad’s words or its link" aria-describedby="oops" placeholder="The ad’s words or its link" value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
+            <textarea ref={area} data-ruido="type" data-ruido-emphasis="normal" aria-label={hint} aria-describedby="oops" placeholder={hint} value={draft} disabled={busy} onPaste={paste} onChange={(e) => setDraft(e.target.value.slice(0, 6000))} />
             <div><p id="oops" role="alert">{oops}</p><button type="submit" disabled={busy}>{busy ? 'Opening' : 'Check it'}</button></div>
           </form>
         ) : <Ad key={text} {...{ ad, off, point, settled, prevWords }} active={lit} onPick={(id) => pick(id, 'ad')} />}
@@ -171,7 +174,7 @@ export default function Checker() {
               )
             })}
           </ul>
-          <p className="model-note">{modelNote}</p>
+          {Config.hasServer && <p className="model-note">{modelNote}</p>}
         </section>
       )}
     </>

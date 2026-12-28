@@ -1,5 +1,7 @@
 # SNARE
 
+[Try it here](https://snare-bay.vercel.app). It only uses the written rules there since the models need a server.
+
 Paste a rental ad or a listing link. SNARE marks the parts that look off and tells you why.
 
 <p align="center">
@@ -83,7 +85,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Without the backend running, pasting ad text still works in the browser. Link checks need the backend.
+Open [http://localhost:3000](http://localhost:3000). Without the backend running, pasting ad text still works in the browser. Link checks need the backend. A hosted build only talks to a backend if you set `VITE_API_BASE_URL`.
 
 ## Where things are
 

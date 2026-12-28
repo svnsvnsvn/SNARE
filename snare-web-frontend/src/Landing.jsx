@@ -1,5 +1,6 @@
 import BigSpider from './components/BigSpider'
 import Field from './Field'
+import Config from './config/config'
 
 const signs = [
   ['Rent that is too low', 'It compares the price with real ads I saved.'],
@@ -57,7 +58,9 @@ export default function Landing({ light }) {
           <h2>Where your ad goes</h2>
           <div>
             <p>The words you paste are checked in your browser with written rules. They come from my saved ads and the <a href="https://consumer.ftc.gov/articles/rental-listing-scams">FTC’s guide to rental scams</a>.</p>
-            <p>If the SNARE server is running the ad goes there too so the models can score it. A link always goes to the server. It opens the page for you and keeps a copy of the listing.</p>
+            {Config.hasServer
+              ? <p>If the SNARE server is running the ad goes there too so the models can score it. A link always goes to the server. It opens the page for you and keeps a copy of the listing.</p>
+              : <p>Your ad never leaves this page. The three models need a server and it isn’t online, so what you see here is only the rules.</p>}
           </div>
         </section>
       </div>
