@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { play, start } from '@anaarsonist/ruido'
 import Ad from './components/Ad'
 import apiService from './services/apiService'
@@ -18,6 +18,7 @@ export default function Checker() {
   const [peek, setPeek] = useState(null)
   const [settled, setSettled] = useState(false)
   const [prevWords, setPrevWords] = useState(null)
+  const [modelNote, setModelNote] = useState('')
   const area = useRef(null)
   const panel = useRef(null)
   const writing = which === 'write'
@@ -25,6 +26,39 @@ export default function Checker() {
   const ad = useMemo(() => readAd(text), [text])
   const off = useMemo(() => checkAd(ad), [ad])
   const call = verdict(off)
+
+  // ask the FastAPI server for active model scores when viewing an ad
+  useEffect(() => {
+    if (writing) return undefined
+    let cancelled = false
+    setModelNote('Checking with the model server.')
+    const payload = {
+      listing_name: ad.title || 'Rental ad',
+      price: ad.price ?? 0,
+      description: ad.body || '',
+      ...(ad.size ? { square_footage: ad.size } : {}),
+    }
+    apiService.checkManualListing(payload)
+      .then((res) => {
+        if (cancelled) return
+        const preds = res?.model_predictions || {}
+        const labels = { isolation_forest: 'Isolation Forest', dbscan: 'DBSCAN', lof: 'Local Outlier Factor' }
+        const active = Object.entries(preds).filter(([, v]) => v && v.available)
+        if (!active.length) {
+          setModelNote('No ML models are active right now. Showing written rules only.')
+          return
+        }
+        const summary = active.map(([k, v]) => `${labels[k] || k} marked it ${v.is_anomaly ? 'odd' : 'ordinary'}`).join(', ')
+        const total = Object.keys(preds).length || 3
+        const dupCount = res?.analysis?.key_features?.desc_dup_count || 1
+        const dupNote = dupCount > 1 ? ` This wording appeared ${dupCount} times in the saved ads.` : ''
+        setModelNote(`${summary}. ${active.length} of ${total} models active.${dupNote}`)
+      })
+      .catch(() => {
+        if (!cancelled) setModelNote('Model server isn’t running. Showing written rules only.')
+      })
+    return () => { cancelled = true }
+  }, [ad, writing])
 
   const snapshotWords = () => {
     const el = panel.current
@@ -137,6 +171,7 @@ export default function Checker() {
               )
             })}
           </ul>
+          <p className="model-note">{modelNote}</p>
         </section>
       )}
     </>

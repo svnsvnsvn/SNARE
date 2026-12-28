@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 
-// how many of the 2,102 ads each mix of models flagged, worked out from the counts in notebooks/snare.ipynb
+// how many of the 5,692 ads each mix of models flagged in ml/artifacts_v2/
 const mix = [
-  { n: 52, by: 'fdl' }, { n: 134, by: 'fd' }, { n: 5, by: 'fl' }, { n: 100, by: 'dl' },
-  { n: 105, by: 'f' }, { n: 175, by: 'd' }, { n: 54, by: 'l' }, { n: 1477, by: '' },
+  { n: 190, by: 'fdl' }, { n: 115, by: 'fd' }, { n: 57, by: 'fl' }, { n: 71, by: 'dl' },
+  { n: 435, by: 'f' }, { n: 75, by: 'd' }, { n: 252, by: 'l' }, { n: 4497, by: '' },
 ]
 const how = {
   fdl: 'The ads all three picked. Squares are in no real order.',
@@ -34,7 +34,7 @@ function useCols() {
     m.addEventListener('change', f)
     return () => m.removeEventListener('change', f)
   }, [])
-  return is ? 43 : 66
+  return is ? 64 : 104
 }
 
 export default function Field() {
@@ -46,9 +46,9 @@ export default function Field() {
   const Model = ({ id, children }) => <button type="button" className="say" data-ruido="select" data-ruido-emphasis="normal" aria-pressed={on === id} onClick={() => setOn(id)}>{children}</button>
   return (
     <>
-      <p>Three models looked for ads that didn’t fit with the rest. <Model id="f">Isolation Forest</Model> picked 296, <Model id="d">DBSCAN</Model> picked 461 and <Model id="l">Local Outlier Factor</Model> picked 211. <Model id="fdl">All three</Model> agreed on 52.</p>
+      <p>Three models looked for ads that didn’t fit with the rest. <Model id="f">Isolation Forest</Model> picked 797, <Model id="d">DBSCAN</Model> picked 451 and <Model id="l">Local Outlier Factor</Model> picked 570. <Model id="fdl">All three</Model> agreed on 190.</p>
       <figure className="panel field">
-        <svg viewBox={`0 0 ${cols * 10 - 2} ${Math.ceil(ads.length / cols) * 10 - 2}`} role="img" aria-label="2,102 small squares, one for each ad, with the picked ones lit">
+        <svg viewBox={`0 0 ${cols * 10 - 2} ${Math.ceil(ads.length / cols) * 10 - 2}`} role="img" aria-label="5,692 small squares, one for each ad, with the picked ones lit">
           <path className="quiet" d={cells(false)} />
           <path className="lit" d={cells(true)} />
         </svg>

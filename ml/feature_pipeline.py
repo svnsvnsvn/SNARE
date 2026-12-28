@@ -33,22 +33,38 @@ def _is_missing_number(df: pd.DataFrame, col: str) -> pd.Series:
     return pd.to_numeric(df[col], errors="coerce").isna()
 
 
+def normalize_description(text: Any) -> str:
+    """Normalize description text for duplicate matching (strip CL QR boilerplate)."""
+    cleaned = str(text or "").strip().lower()
+    if cleaned.startswith("qr code link to this post"):
+        cleaned = cleaned[len("qr code link to this post"):].strip()
+    return " ".join(cleaned.split())[:120]
+
+
+def normalize_title(text: Any) -> str:
+    """Normalize listing title for duplicate matching."""
+    return " ".join(str(text or "").strip().lower().split())
+
+
 class SNAREFeaturePipeline:
     """Transforms raw listing dicts into the 23 features used by SNARE models."""
 
-    def __init__(self, models_dir: str = "ml/"):
+    def __init__(self, models_dir: str = "ml/", load_scaler: bool = True):
         self.models_dir = models_dir
         self.scaler = None
         self.feature_config = None
         self.city_centers = None
         self.scam_words = None
-        self.load_artifacts()
+        self.desc_dup_counts: Dict[str, int] = {}
+        self.name_dup_counts: Dict[str, int] = {}
+        self.load_artifacts(load_scaler=load_scaler)
 
-    def load_artifacts(self) -> None:
-        """Load saved scaler, feature list, city centers, and scam words."""
+    def load_artifacts(self, load_scaler: bool = True) -> None:
+        """Load saved scaler, feature list, city centers, scam words, and dup counts."""
         try:
-            scaler_path = os.path.join(self.models_dir, "feature_scaler.pkl")
-            self.scaler = joblib.load(scaler_path)
+            if load_scaler:
+                scaler_path = os.path.join(self.models_dir, "feature_scaler.pkl")
+                self.scaler = joblib.load(scaler_path)
 
             with open(os.path.join(self.models_dir, "feature_config.json"), "r") as f:
                 self.feature_config = json.load(f)
@@ -69,6 +85,13 @@ class SNAREFeaturePipeline:
             with open(os.path.join(self.models_dir, "scam_words.json"), "r") as f:
                 scam_config = json.load(f)
                 self.scam_words = scam_config["scam_words"]
+
+            dup_path = os.path.join(self.models_dir, "dup_counts.json")
+            if os.path.exists(dup_path):
+                with open(dup_path, "r") as f:
+                    dup_data = json.load(f)
+                self.desc_dup_counts = dup_data.get("desc_dup_counts", {})
+                self.name_dup_counts = dup_data.get("name_dup_counts", {})
 
             logger.info("Feature pipeline artifacts loaded from %s", self.models_dir)
         except Exception as exc:
@@ -220,14 +243,27 @@ class SNAREFeaturePipeline:
         return df
 
     def _engineer_duplicate_features(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Duplicate-detection placeholders for single-listing inference."""
+        """Look up real description/title reuse counts from saved dup_counts.json."""
         df = df.copy()
-        df["name_dup_count"] = 1
-        df["desc_dup_count"] = 1
+        names = df["listing_name"] if "listing_name" in df.columns else pd.Series("", index=df.index)
+        descs = df["description"] if "description" in df.columns else pd.Series("", index=df.index)
+
+        df["name_dup_count"] = [
+            max(1, int(self.name_dup_counts.get(normalize_title(val), 1)))
+            if normalize_title(val)
+            else 1
+            for val in names
+        ]
+        df["desc_dup_count"] = [
+            max(1, int(self.desc_dup_counts.get(normalize_description(val), 1)))
+            if normalize_description(val)
+            else 1
+            for val in descs
+        ]
         df["price_std_in_desc"] = 0
         df["sqft_std_in_desc"] = 0
         df["desc_mismatch_flag"] = False
-        df["desc_grouped"] = False
+        df["desc_grouped"] = df["desc_dup_count"] > 1
         return df
 
     def _handle_missing_values(self, df: pd.DataFrame) -> pd.DataFrame:

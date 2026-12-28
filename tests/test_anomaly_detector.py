@@ -1,5 +1,6 @@
 """Tests for SNAREAnomalyDetector ensemble voting and rule overrides."""
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -11,6 +12,9 @@ def detector():
     # Construct without loading .pkl files to unit-test pure scoring logic.
     det = SNAREAnomalyDetector.__new__(SNAREAnomalyDetector)
     det.lof_model = None
+    det.dbscan_core_samples = None
+    det.dbscan_core_labels = None
+    det.dbscan_params = None
     return det
 
 
@@ -42,6 +46,22 @@ def test_dbscan_and_lof_do_not_fake_votes(detector):
     lof = detector._predict_lof([[0.0] * 23])
     assert db["available"] is False and db["is_anomaly"] is None
     assert lof["available"] is False and lof["is_anomaly"] is None
+
+
+def test_dbscan_core_sample_lookup(detector):
+    detector.dbscan_core_samples = np.array([[0.0, 0.0], [10.0, 10.0]])
+    detector.dbscan_core_labels = np.array([0, 1])
+    detector.dbscan_params = {"eps": 2.5}
+
+    inside = detector._predict_dbscan(np.array([[1.0, 1.0]]))
+    assert inside["available"] is True
+    assert inside["is_anomaly"] is False
+    assert inside["cluster"] == 0
+
+    outside = detector._predict_dbscan(np.array([[5.0, 5.0]]))
+    assert outside["available"] is True
+    assert outside["is_anomaly"] is True
+    assert outside["cluster"] == -1
 
 
 def test_rule_override_does_not_overwrite_ml_confidence(detector):

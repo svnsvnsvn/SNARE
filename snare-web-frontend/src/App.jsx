@@ -48,16 +48,16 @@ export default function App() {
       </header>
       <main id="top">
         <h1>Is this rental ad a scam?</h1>
-        <p>SNARE began as a hackathon project. I saved 2,102 Florida rental ads from Craigslist and went looking for the ones that didn’t fit in. Now it can read an ad for you. It ties a thread around anything that sounds like a scam.</p>
+        <p>SNARE began as a hackathon project. I saved 5,692 rental ads from Craigslist across 281 cities and went looking for the ones that didn’t fit in. Now it can read an ad for you. It ties a thread around anything that sounds like a scam.</p>
         <Checker />
 
-        <h2>The 2,102 ads</h2>
+        <h2>The 5,692 ads</h2>
         <Field />
-        <p>The 52 sat 30 km from the center of their city on average. The ads no model picked sat 5 km away. The odd ones weren’t cheaper though. They asked $2,057 on average and the unpicked ones asked $1,748.</p>
+        <p>The 190 sat 82 km from the center of their city on average. The ads no model picked sat 6 km away. The odd ones weren’t cheaper though. They asked $3,002 on average and the unpicked ones asked $1,629.</p>
 
         <h2>What it can’t tell you</h2>
         <p>Odd isn’t the same as fake. Nobody has gone through these ads and marked the real scams, so I can’t say how often the models are right.</p>
-        <p>The models aren’t connected to the checker yet either. An ad you paste goes through written rules: rent far below those 2,102 ads and the warning signs in the <a href="https://consumer.ftc.gov/articles/rental-listing-scams">FTC’s guide to rental scams</a>. That happens in your browser and nothing is saved. A link goes to the SNARE server, which opens the ad for you.</p>
+        <p>When the SNARE server is running, it also sends the ad to whichever saved models can score a single listing. Without it, the checker uses written rules in your browser: rent far below the saved ads and the warning signs in the <a href="https://consumer.ftc.gov/articles/rental-listing-scams">FTC’s guide to rental scams</a>. Nothing is saved. A link goes to the server so it can open the ad for you.</p>
       </main>
     </>
   )

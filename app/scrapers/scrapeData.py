@@ -26,7 +26,7 @@ def scrape_listing(url):
         print("Detected Craigslist search URL")
         scraped_data = scrape_craigslist(url, max_listings=2000)
         
-    elif "/homes/" in url or "/apartments/" in url and ("zillow.com" in url):
+    elif ("/homes/" in url or "/apartments/" in url) and "zillow.com" in url:
 
         print("Detected Zillow search URL") 
         scraped_data = scrape_zillow_search(url, max_listings=2000)

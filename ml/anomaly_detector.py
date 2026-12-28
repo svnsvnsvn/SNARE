@@ -28,13 +28,18 @@ logger = logging.getLogger(__name__)
 class SNAREAnomalyDetector:
     """Scores rental listings using available trained anomaly detection models."""
 
-    def __init__(self, models_dir: str = "ml/"):
+    def __init__(self, models_dir: Optional[str] = None):
+        if models_dir is None:
+            v2_dir = "ml/artifacts_v2/"
+            models_dir = v2_dir if os.path.isdir(v2_dir) else "ml/"
         self.models_dir = models_dir
         self.feature_pipeline = SNAREFeaturePipeline(models_dir)
 
         self.isolation_forest = None
         self.lof_model = None
         self.dbscan_params: Optional[Dict[str, Any]] = None
+        self.dbscan_core_samples: Optional[np.ndarray] = None
+        self.dbscan_core_labels: Optional[np.ndarray] = None
         self.model_metadata: Dict[str, Any] = {}
 
         self.load_models()
@@ -50,6 +55,12 @@ class SNAREAnomalyDetector:
 
             with open(os.path.join(self.models_dir, "dbscan_params.json"), "r") as f:
                 self.dbscan_params = json.load(f)
+
+            core_x_path = os.path.join(self.models_dir, "dbscan_core_samples.npy")
+            core_y_path = os.path.join(self.models_dir, "dbscan_core_labels.npy")
+            if os.path.exists(core_x_path) and os.path.exists(core_y_path):
+                self.dbscan_core_samples = np.load(core_x_path)
+                self.dbscan_core_labels = np.load(core_y_path)
 
             with open(os.path.join(self.models_dir, "model_summary.json"), "r") as f:
                 self.model_metadata = json.load(f)
@@ -127,17 +138,51 @@ class SNAREAnomalyDetector:
 
     def _predict_dbscan(self, X_scaled: np.ndarray) -> Dict[str, Any]:
         """
-        DBSCAN is a transductive clustering algorithm: running fit_predict on a
-        single row with min_samples > 1 mathematically always returns -1 (noise).
-        Skip voting until trained core samples are stored for nearest-neighbor lookup.
+        Assign an unseen listing to the nearest saved DBSCAN core sample.
+        If the closest core sample is within eps, reuse its cluster label;
+        otherwise the point is noise (anomaly). Falls back to available=False
+        when legacy artifacts don't include core samples.
         """
-        return {
-            "available": False,
-            "cluster": None,
-            "is_noise": None,
-            "is_anomaly": None,
-            "note": "DBSCAN requires saved core samples to classify a single unseen listing",
-        }
+        if (
+            self.dbscan_core_samples is None
+            or self.dbscan_core_labels is None
+            or self.dbscan_params is None
+            or len(self.dbscan_core_samples) == 0
+        ):
+            return {
+                "available": False,
+                "cluster": None,
+                "is_noise": None,
+                "is_anomaly": None,
+                "note": "DBSCAN requires saved core samples to classify a single unseen listing",
+            }
+        try:
+            eps = float(self.dbscan_params["eps"])
+            distances = np.linalg.norm(self.dbscan_core_samples - X_scaled[0], axis=1)
+            nearest_idx = int(np.argmin(distances))
+            nearest_dist = float(distances[nearest_idx])
+            if nearest_dist <= eps:
+                cluster = int(self.dbscan_core_labels[nearest_idx])
+                is_noise = False
+            else:
+                cluster = -1
+                is_noise = True
+            return {
+                "available": True,
+                "cluster": cluster,
+                "distance_to_core": round(nearest_dist, 4),
+                "is_noise": is_noise,
+                "is_anomaly": is_noise,
+            }
+        except Exception as exc:
+            logger.warning("DBSCAN lookup failed: %s", exc)
+            return {
+                "available": False,
+                "cluster": None,
+                "is_noise": None,
+                "is_anomaly": None,
+                "error": str(exc),
+            }
 
     def _predict_lof(self, X_scaled: np.ndarray) -> Dict[str, Any]:
         """Run LOF only if the saved model was trained with novelty=True."""
@@ -261,6 +306,10 @@ class SNAREAnomalyDetector:
             if features.get("num_exclamations", 0) > 5:
                 suspicious_indicators.append("Excessive exclamation marks")
 
+            desc_dups = int(features.get("desc_dup_count", 1) or 1)
+            if desc_dups > 1:
+                suspicious_indicators.append(f"Description seen {desc_dups} times in saved ads")
+
             if ensemble_result.get("override_reason"):
                 suspicious_indicators.append(ensemble_result["override_reason"])
 
@@ -272,6 +321,7 @@ class SNAREAnomalyDetector:
                     "distance_from_city": float(features.get("distance_from_city_center", 0)),
                     "scam_phrases": int(features.get("num_scam_phrases", 0)),
                     "description_length": int(features.get("description_length", 0)),
+                    "desc_dup_count": desc_dups,
                 },
             }
         except Exception as exc:
@@ -292,7 +342,7 @@ class SNAREAnomalyDetector:
             "models_scoring_enabled": {
                 "isolation_forest": self.isolation_forest is not None,
                 "lof": bool(self.lof_model is not None and getattr(self.lof_model, "novelty", False)),
-                "dbscan": False,
+                "dbscan": bool(self.dbscan_core_samples is not None and len(self.dbscan_core_samples) > 0),
             },
             "training_info": self.model_metadata.get("dataset_info", {}),
             "model_performance": self.model_metadata.get("ensemble_results", {}),

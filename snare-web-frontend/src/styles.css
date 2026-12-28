@@ -94,6 +94,7 @@ main > p a:hover, footer a:hover { color: var(--peri); text-decoration-color: cu
 .why span { color: var(--soft); transition: color .45s ease }
 .why button b { color: var(--peri) }
 .why .lit span { color: var(--ink) }
+.model-note { margin-top: 16px; min-height: 1.55em; font-size: 15px; line-height: 1.55; color: var(--soft) }
 
 .field { padding: clamp(18px, 4.4vw, 32px) }
 .field svg { display: block; width: 100%; height: auto }
