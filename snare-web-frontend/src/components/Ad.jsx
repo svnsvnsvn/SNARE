@@ -75,7 +75,8 @@ function Words({ text, part, off, active, onPick, point, counts }) {
 }
 
 // settled means it's already been looked at, so nothing moves
-export default function Ad({ ad, off, active, settled, prevWords, onPick, point }) {
+// bare leaves the little spider out
+export default function Ad({ ad, off, active, settled, bare, prevWords, onPick, point }) {
   const box = useRef(null)
   const [shape, setShape] = useState({ loops: [], lead: null, home: null, w: 0, h: 0 })
   const wordCounts = new Map()
@@ -170,18 +171,20 @@ export default function Ad({ ad, off, active, settled, prevWords, onPick, point 
       <div className="words"><Words text={ad.body} part="body" {...{ off, active, onPick, point }} counts={wordCounts} /></div>
       {shape.home && (
         <svg className={settled ? 'thread' : 'thread fresh'} aria-hidden="true" width={shape.w} height={shape.h}>
-          {shape.lead && (
+          {shape.lead && !bare && (
             <path d={shape.lead} pathLength="1" className={'lead' + (active && active !== 'price' ? ' rest' : '')} />
           )}
           {shape.loops.map((l, i) => (
             <path key={l.id} d={l.d} pathLength="1" style={{ '--i': i }} className={(l.big ? 'loop big' : 'loop') + (active && active !== l.id ? ' rest' : '')} />
           ))}
-          <svg width={shape.w} height={shape.h}>
-            <g className="lower">
-              <path className="hang" d={`M${shape.home.x} 0V${shape.home.y - 14}`} />
-              <g transform={`translate(${shape.home.x} ${shape.home.y})`}><Spider asleep={!off.length} /></g>
-            </g>
-          </svg>
+          {!bare && (
+            <svg width={shape.w} height={shape.h}>
+              <g className="lower">
+                <path className="hang" d={`M${shape.home.x} 0V${shape.home.y - 14}`} />
+                <g transform={`translate(${shape.home.x} ${shape.home.y})`}><Spider asleep={!off.length} /></g>
+              </g>
+            </svg>
+          )}
         </svg>
       )}
     </article>

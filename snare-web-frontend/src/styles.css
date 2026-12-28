@@ -111,3 +111,87 @@ footer { margin-top: 68px; font-size: 15px; color: var(--soft) }
   .why li > * { grid-template-columns: 1fr; gap: 0 }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+
+/* the front page. black with a periwinkle spider, or the other way around in light */
+:root { --floor: var(--ground); --beast: #A9B3FF; --on-floor: var(--ink); --go: #A9B3FF; --on-go: #111113; --silk: #C9CEFF }
+:root[data-light] { --floor: #A9B3FF; --beast: #4C5AD1; --on-floor: #17171A; --go: #17171A; --on-go: #FCFCFD; --silk: #FFFFFF }
+[data-page=home] header, .front > *, .story { max-width: 1240px }
+[data-page=home] header { position: absolute; left: 0; right: 0; background: none; padding: 0 44px; height: 92px }
+[data-page=home] #root { padding: 0 }
+[data-page=home] header a, [data-page=home] header button { color: var(--on-floor) }
+[data-page=home] header a:hover, [data-page=home] header button:hover { opacity: .65 }
+[data-page=home] .mark { font: 400 25px/1 'Gowun Batang', Georgia, serif; gap: 11px }
+[data-page=home] .mark svg { width: 38px; height: 37px }
+[data-page=home] .mark .legs { stroke: var(--beast) }
+[data-page=home] .mark .body { fill: var(--beast) }
+.front { max-width: none; padding: 0 }
+.front > * { margin: 0 auto; padding-left: 44px; padding-right: 44px }
+
+.hero { max-width: none !important; padding-left: max(44px, calc(50% - 576px)) !important; padding-right: max(44px, calc(50% - 576px)) !important; min-height: min(100svh, 900px); overflow: hidden; background: var(--floor); color: var(--on-floor); display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 600px); justify-content: space-between; align-items: center; gap: 40px; padding-top: 72px }
+.hero h1 { font-size: clamp(44px, 5.6vw, 76px); line-height: 1.04; letter-spacing: -.025em; margin-bottom: 22px; text-wrap: balance }
+.hero > div > p { font-size: 20px; line-height: 1.5; max-width: 25em }
+.go { display: inline-flex; align-items: center; min-height: 58px; margin-top: 32px; padding: 0 30px; border-radius: 8px; background: var(--go); color: var(--on-go); font-weight: 600; font-size: 18px; text-decoration: none }
+.go:hover { background: color-mix(in srgb, var(--go) 86%, var(--on-go)) }
+
+.hero > div:first-child { position: relative; z-index: 2 }
+.caught { position: relative; container-type: inline-size; aspect-ratio: 820 / 880 }
+.web { position: absolute; left: -46%; top: -34%; width: 200%; max-width: none; pointer-events: none; -webkit-mask: radial-gradient(closest-side, #000 45%, transparent 98%); mask: radial-gradient(closest-side, #000 45%, transparent 98%) }
+.web path { fill: none; stroke: var(--silk); vector-effect: non-scaling-stroke }
+.spokes { stroke-width: 1; opacity: .5 }
+.spiral { stroke-width: .8; opacity: .42 }
+.head, .beads { position: absolute; left: 0; top: 0; width: 100%; height: auto }
+.paws { position: absolute; left: 0; top: 23.4%; width: 100%; height: auto; filter: drop-shadow(0 .5cqw .5cqw rgb(20 22 60 / .32)) }
+.big-eyes { transform-box: fill-box; transform-origin: center; animation: blink 6.5s 2.5s infinite }
+@keyframes blink { 0%, 2.6%, 100% { transform: none } 1.3% { transform: scaleY(.08) } }
+/* always paper, in both shades. her head leaves a shadow at the top */
+.caught-ad { --ink: #1C1C20; --soft: #56565F; --peri: #4C5AD1; position: absolute; left: 4%; right: 4%; top: 28.6%; bottom: 0; background: linear-gradient(#D9DBEE, #F4F4F8 5%, #F4F4F8); color: var(--ink); border-radius: 1cqw; padding: 9.4cqw 6.4cqw 0; box-shadow: 0 1px 1px rgb(0 0 0 / .2), 0 2.4cqw 6cqw rgb(8 9 30 / .34) }
+.caught-ad .ad { min-height: 0; padding: 0 }
+.caught-ad .price-row { padding: 0 0 2.6cqw }
+.caught-ad .price { font-size: 12.4cqw }
+.caught-ad h3 { font-size: 4cqw; margin-bottom: .6cqw; white-space: nowrap }
+.caught-ad .words { font-size: 2.85cqw; line-height: 1.72 }
+.caught-ad .loop { stroke-width: 2 }
+.found { position: absolute; left: 0; right: 0; bottom: 0; padding: 3cqw 6.4cqw 3.6cqw; background: #E6E7F2; border-radius: 0 0 1cqw 1cqw }
+.found strong { display: block; font: 400 4.4cqw/1.2 'Gowun Batang', Georgia, serif; margin-bottom: 1.6cqw }
+.found dl div { display: grid; grid-template-columns: 19cqw 1fr; gap: 1.5cqw; font-size: 2.2cqw; line-height: 1.7 }
+.found dt { font-weight: 600; color: var(--peri) }
+.found dd { color: var(--soft) }
+
+.story { padding-top: 104px; padding-bottom: 60px; display: grid; row-gap: 104px }
+.story > section { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 20px 60px }
+.story h2 { margin: 0; font-size: 34px }
+.story p + p { margin-top: 16px }
+.story p { max-width: 41em }
+.story p a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px }
+.story p a:hover { color: var(--peri) }
+.signs { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 48px }
+.signs dt, .test dt { font-weight: 600 }
+.signs dd { color: var(--soft) }
+.test { margin: 28px 0; display: grid; gap: 24px }
+.squares { display: grid; grid-template-columns: repeat(43, minmax(0, 1fr)); gap: 3px; margin: 10px 0 8px }
+.squares i { aspect-ratio: 1; border-radius: 3px; background: var(--faint) }
+.squares .bad { background: var(--peri) }
+.test dd { color: var(--soft) }
+.front footer { padding-top: 10px; padding-bottom: 60px }
+
+@media (max-width: 940px) {
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 128px; padding-bottom: 36px; gap: 20px }
+  .caught { width: 100%; max-width: 640px; justify-self: center }
+  .story > section { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 560px) {
+  [data-page=home] header, .front > * { padding-left: 20px; padding-right: 20px }
+  [data-page=home] header { height: 76px }
+  .squares { grid-template-columns: repeat(auto-fill, 13px) }
+  .hero { padding: 104px 20px 36px !important }
+  .hero > div > p { font-size: 18px }
+  .caught { margin: 0 -14px; width: calc(100% + 28px); aspect-ratio: 820 / 790 }
+
+  .caught-ad { top: 31.9% }
+  .paws { top: 26% }
+  .found dl { display: none }
+  .caught-ad .words { font-size: 3.1cqw }
+  .found strong { margin: 0 }
+  .story { padding-top: 64px; row-gap: 68px }
+  .signs { grid-template-columns: 1fr; gap: 20px }
+}

@@ -3,7 +3,7 @@
 Paste a rental ad or a listing link. SNARE marks the parts that look off and tells you why.
 
 <p align="center">
-  <img src="snare-web-frontend/public/main-interface.png" alt="SNARE checking a made up rental ad for $650. The spider hangs next to the price and underlines phrases like out of the country and mail you the keys." width="100%" />
+  <img src="snare-web-frontend/public/main-interface.png" alt="SNARE's front page. A round fuzzy spider in a web peeks over a made up rental ad for $650 with her toes on its edge. Threads mark phrases like out of the country and mail you the keys." width="100%" />
 </p>
 
 The sample ads on the page are made up so nobody's real listing sits on the site.
@@ -97,5 +97,5 @@ ml/anomaly_detector.py  ensemble scoring, DBSCAN core-sample lookup and rule che
 ml/train.py          retrains all three models into ml/artifacts_v2/
 ml/label_eval.py     local blind labeling tool for evaluating flagged vs random ads
 tests/               pytest suite for validation, features and scoring
-snare-web-frontend/  single-page React app
+snare-web-frontend/  React app with the front page and the checker
 ```
